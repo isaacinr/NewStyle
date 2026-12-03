@@ -46,7 +46,7 @@
         <td align="center"><code>Equipe Geral</code></td>
       </tr>
       <tr>
-        <td><strong><a href="./diagrama-classes.png">📊 Diagrama de Classes</a></strong></td>
+        <td><strong><a href="./DIAGRAMA_CLASSES.md">📊 Diagrama de Classes</a></strong></td>
         <td align="center"><img src="https://img.shields.io/badge/Modelagem-111827?style=flat-square&logo=diagramsdotnet&logoColor=10b981" alt="Modelagem" /></td>
         <td>Estrutura completa das entidades, atributos e cardinalidades (<code>1:1</code>, <code>1:N</code>, <code>N:N</code>).</td>
         <td align="center"><code>Equipe Geral</code></td>
