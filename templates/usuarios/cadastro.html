@@ -31,20 +31,41 @@
                 <form class="form-contact p-4 border bg-light" method="post" action="{% url 'cadastro' %}">
                     {% csrf_token %}
                     <div class="form-group mb-3">
-                        <label for="id_nome">Nome completo</label>
-                        <input type="text" name="nome" id="id_nome" class="form-control" placeholder="Seu nome completo">
+                        <label for="id_username">Nome de usuário *</label>
+                        <input type="text" name="username" id="id_username" class="form-control" value="{{ form_data.username|default:'' }}" placeholder="Ex: joaosilva" required>
                     </div>
                     <div class="form-group mb-3">
-                        <label for="id_email">E-mail</label>
-                        <input type="email" name="email" id="id_email" class="form-control" placeholder="seu@email.com">
+                        <label for="id_nome">Nome completo *</label>
+                        <input type="text" name="nome" id="id_nome" class="form-control" value="{{ form_data.nome|default:'' }}" placeholder="Seu nome completo" required>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="id_email">E-mail *</label>
+                        <input type="email" name="email" id="id_email" class="form-control" value="{{ form_data.email|default:'' }}" placeholder="seu@email.com" required>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="id_telefone">Telefone</label>
+                        <input type="text" name="telefone" id="id_telefone" class="form-control" value="{{ form_data.telefone|default:'' }}" placeholder="(77) 99999-9999">
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="id_formato_rosto">Formato de rosto (opcional — Visagismo)</label>
+                        <select name="formato_rosto" id="id_formato_rosto" class="form-control">
+                            <option value="">Selecione depois...</option>
+                            {% for codigo, rotulo in formatos_rosto %}
+                                <option value="{{ codigo }}" {% if form_data.formato_rosto == codigo %}selected{% endif %}>{{ rotulo }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="id_password">Senha *</label>
+                        <input type="password" name="password" id="id_password" class="form-control" placeholder="Mínimo de 6 caracteres" minlength="6" required>
                     </div>
                     <div class="form-group mb-4">
-                        <label for="id_password">Senha</label>
-                        <input type="password" name="password" id="id_password" class="form-control" placeholder="Crie uma senha">
+                        <label for="id_password_confirm">Confirmar senha *</label>
+                        <input type="password" name="password_confirm" id="id_password_confirm" class="form-control" placeholder="Repita a senha" minlength="6" required>
                     </div>
-                    <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center">
                         <button type="submit" class="btn">Cadastrar</button>
-                        <a href="{% url 'login' %}" class="text-dark">Já possui conta? Entrar</a>
+                        <a href="{% url 'login' %}" class="text-dark mt-2 mt-sm-0">Já possui conta? Entrar</a>
                     </div>
                 </form>
             </div>
