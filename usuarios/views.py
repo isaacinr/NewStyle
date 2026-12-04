@@ -1,15 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
-from django.db import transaction
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from agendamentos.models import Agendamento
-from fidelidade.models import MovimentacaoXP, Recompensa, Resgate
-from servicos.models import Barbeiro, Servico
-
-from .models import Cliente, Usuario
+from fidelidade.models import MovimentacaoXP, Resgate
+from servicos.models import Servico
+from .forms import CadastroClienteForm
+from .models import Usuario
 
 
 def visagismo_ia(request):
@@ -24,25 +22,44 @@ def visagismo_ia(request):
 
 
 def login_view(request):
-    """Autentica o usuário via POST e redireciona para next ou home."""
+    """Autentica o usuário por username ou e-mail e inicia a sessão.
+
+    Usuários já autenticados são redirecionados para a página inicial.
+    Após autenticação bem-sucedida, respeita o parâmetro ``next`` apenas
+    quando ele aponta para um destino seguro do mesmo host.
+    """
     if request.user.is_authenticated:
         return redirect('home')
 
     next_url = request.POST.get('next') or request.GET.get('next', '')
+    identificador = ''
 
     if request.method == 'POST':
         identificador = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
 
-        user = authenticate(request, username=identificador, password=password)
-        if user is None and '@' in identificador:
-            usuario_por_email = Usuario.objects.filter(email__iexact=identificador).first()
-            if usuario_por_email:
-                user = authenticate(request, username=usuario_por_email.username, password=password)
+        user = None
+        if identificador and password:
+            # Tenta autenticar diretamente pelo username informado
+            user = authenticate(request, username=identificador, password=password)
 
-        if user is not None:
+            # Caso não encontre pelo username, tenta resolver o usuário pelo e-mail
+            if user is None:
+                usuario_por_email = Usuario.objects.filter(
+                    email__iexact=identificador
+                ).first()
+                if usuario_por_email is not None:
+                    user = authenticate(
+                        request,
+                        username=usuario_por_email.username,
+                        password=password,
+                    )
+
+        if user is not None and user.is_active:
             login(request, user)
-            messages.success(request, f'Bem-vindo(a), {user.nome or user.username}!')
+            nome_exibicao = user.nome or user.username
+            messages.success(request, f'Bem-vindo(a), {nome_exibicao}!')
+
             if next_url and url_has_allowed_host_and_scheme(
                 url=next_url,
                 allowed_hosts={request.get_host()},
@@ -51,63 +68,45 @@ def login_view(request):
                 return redirect(next_url)
             return redirect('home')
 
-        messages.error(request, 'Usuário ou senha inválidos. Verifique suas credenciais.')
-        return render(
+        messages.error(
             request,
-            'usuarios/login.html',
-            {'username': identificador, 'next': next_url},
+            'Usuário/e-mail ou senha inválidos, ou conta inativa.',
         )
 
-    return render(request, 'usuarios/login.html', {'next': next_url})
+    context = {
+        'next': next_url,
+        'username': identificador,
+    }
+    return render(request, 'usuarios/login.html', context)
 
 
 def cadastro_view(request):
-    """Valida e cadastra um novo usuário cliente com seu perfil."""
+    """Cadastra um novo cliente, cria o perfil Cliente vinculado e inicia a sessão.
+
+    Usuários já autenticados são redirecionados para a página inicial.
+    O perfil criado é sempre ``cliente`` (nunca aceito do formulário).
+    """
     if request.user.is_authenticated:
         return redirect('home')
 
-    formatos_validos = {codigo for codigo, _ in Cliente.FORMATO_ROSTO_CHOICES}
-
     if request.method == 'POST':
-        username = request.POST.get('username', '').strip()
-        nome = request.POST.get('nome', '').strip()
-        email = request.POST.get('email', '').strip().lower()
-        telefone = request.POST.get('telefone', '').strip()
-        formato_rosto = request.POST.get('formato_rosto', '').strip()
-        password = request.POST.get('password', '')
-        password_confirm = request.POST.get('password_confirm', '')
-
-        form_data = {
-            'username': username,
-            'nome': nome,
-            'email': email,
-            'telefone': telefone,
-            'formato_rosto': formato_rosto,
-        }
-
-        if not username or not nome or not email or not password or not password_confirm:
-            messages.error(request, 'Preencha todos os campos obrigatórios.')
-            return render(
+        form = CadastroClienteForm(request.POST)
+        if form.is_valid():
+            usuario = form.save()
+            login(
                 request,
-                'usuarios/cadastro.html',
-                {'form_data': form_data, 'formatos_rosto': Cliente.FORMATO_ROSTO_CHOICES},
+                usuario,
+                backend='django.contrib.auth.backends.ModelBackend',
             )
-
-        if password != password_confirm:
-            messages.error(request, 'As senhas informadas não coincidem.')
-            return render(
+            messages.success(
                 request,
-                'usuarios/cadastro.html',
-                {'form_data': form_data, 'formatos_rosto': Cliente.FORMATO_ROSTO_CHOICES},
+                f'Conta criada com sucesso! Bem-vindo(a), {usuario.nome}!',
             )
+            return redirect('home')
+    else:
+        form = CadastroClienteForm()
 
-        if len(password) < 6:
-            messages.error(request, 'A senha deve ter pelo menos 6 caracteres.')
-            return render(
-                request,
-                'usuarios/cadastro.html',
-                {'form_data': form_data, 'formatos_rosto': Cliente.FORMATO_ROSTO_CHOICES},
-            )
+    return render(request, 'usuarios/cadastro.html', {'form': form})
 
         if Usuario.objects.filter(username__iexact=username).exists():
             messages.error(request, 'Este nome de usuário já está em uso.')

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Desativar Serviço | NewStyle{% endblock %}
+
+{% block extra_css %}
+<style>
+    .servico-btn-desativar {
+        display: inline-block;
+        padding: 15px 32px;
+        font-family: "Oswald", sans-serif;
+        font-size: 15px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background-color: #c82333;
+        color: #ffffff !important;
+        border: 0;
+        border-radius: 3px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+    .servico-btn-desativar:hover {
+        background-color: #a71d2a;
+    }
+    .servico-btn-cancelar {
+        display: inline-block;
+        padding: 14px 28px;
+        font-family: "Oswald", sans-serif;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background-color: #ffffff;
+        color: #1d2434 !important;
+        border: 1px solid #1d2434;
+        border-radius: 3px;
+        transition: all 0.2s ease;
+    }
+    .servico-btn-cancelar:hover {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Desativar Serviço</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="contact-section section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="section-tittle text-center mb-40">
+                    <span>Confirmar Desativação</span>
+                    <h2>Deseja realmente desativar este serviço?</h2>
+                </div>
+
+                <div class="p-4 p-md-5 border bg-light rounded">
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Atenção:</strong> o serviço <strong>"{{ servico.nome }}"</strong> será
+                        <strong>desativado</strong> e deixará de aparecer no catálogo público. Ele não será apagado do
+                        banco de dados para preservar o histórico de agendamentos, podendo ser reativado posteriormente
+                        pela tela de edição.
+                    </div>
+
+                    <div class="bg-white border rounded p-3 mb-4">
+                        <h4 class="mb-2">{{ servico.nome }}</h4>
+                        <p class="mb-2">{{ servico.descricao }}</p>
+                        <p class="mb-0 font-weight-bold">
+                            R$ {{ servico.preco }} • {{ servico.duracao_min }} min • +{{ servico.xp_gerado }} XP
+                        </p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 12px;">
+                            <button type="submit" class="servico-btn-desativar">Confirmar Desativação</button>
+                            <a href="{% url 'detalhe_servico' servico.pk %}" class="servico-btn-cancelar">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
