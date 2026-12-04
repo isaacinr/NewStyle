@@ -78,6 +78,9 @@
                                             <li class="{% if request.resolver_match.url_name == 'clube_fidelidade' %}active{% endif %}">
                                                 <a href="{% url 'clube_fidelidade' %}">Fidelidade</a>
                                             </li>
+                                            {% if user.is_staff %}
+                                                <li><a href="{% url 'admin:index' %}" class="text-warning">Admin</a></li>
+                                            {% endif %}
                                             {% if user.is_authenticated %}
                                                 <li class="d-lg-none"><a href="{% url 'perfil' %}">Meu Perfil</a></li>
                                                 <li class="d-lg-none"><a href="{% url 'logout' %}">Sair</a></li>
@@ -110,6 +113,18 @@
         <!-- Header End -->
     </header>
     <main>
+        {% if messages %}
+        <div class="container" style="position: fixed; top: 96px; left: 0; right: 0; z-index: 1050; pointer-events: none;">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show shadow" role="alert" style="pointer-events: auto;">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Fechar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
         {% block content %}
         {% endblock %}
     </main>
