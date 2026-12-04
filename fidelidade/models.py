@@ -7,6 +7,7 @@ class Recompensa(models.Model):
     nome = models.CharField(max_length=100)
     descricao = models.TextField()
     custo_xp = models.IntegerField()
+    imagem = models.ImageField(upload_to='recompensas/', blank=True, null=True)
     ativo = models.BooleanField(default=True)
 
     def __str__(self):
@@ -26,6 +27,8 @@ class Resgate(models.Model):
     data_resgate = models.DateTimeField(auto_now_add=True)
     xp_gasto = models.IntegerField()
     status = models.CharField(max_length=20, choices=STATUS_RESGATE, default='pendente')
+    codigo_voucher = models.CharField(max_length=32, unique=True, blank=True, null=True)
+    utilizado = models.BooleanField(default=False)
     resgatado_em = models.DateTimeField(blank=True, null=True)
 
 

@@ -26,11 +26,21 @@ class Cliente(models.Model):
         ('diamante', 'Diamante'),
     ]
 
+    FORMATO_ROSTO_CHOICES = [
+        ('oval', 'Oval'),
+        ('quadrado', 'Quadrado'),
+        ('redondo', 'Redondo'),
+        ('triangular', 'Triangular'),
+        ('diamante', 'Diamante'),
+    ]
+
     id_cliente = models.AutoField(primary_key=True)
     usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name='cliente')
     data_nascimento = models.DateField(blank=True, null=True)
     saldo_xp = models.IntegerField(default=0)
     nivel = models.CharField(max_length=20, choices=NIVEL_CHOICES, default='bronze')
+    formato_rosto = models.CharField(max_length=20, choices=FORMATO_ROSTO_CHOICES, blank=True, null=True)
+    foto = models.ImageField(upload_to='clientes/', blank=True, null=True)
 
     def __str__(self):
         return f"Cliente: {self.usuario.nome} - {self.saldo_xp} XP"

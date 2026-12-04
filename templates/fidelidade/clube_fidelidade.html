@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Clube de Fidelidade XP | NewStyle{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Clube de Fidelidade XP</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="service-area section-padding30">
+    <div class="container">
+        <div class="row d-flex justify-content-center">
+            <div class="col-xl-8 col-lg-8 col-md-11">
+                <div class="section-tittle text-center mb-60">
+                    <span>Recompensas &amp; Gamificação</span>
+                    <h2>Acumule XP nos cortes e troque por prêmios exclusivos</h2>
+                </div>
+                {% if cliente %}
+                <div class="alert alert-warning text-center mb-50" role="alert">
+                    <strong>Seu saldo atual:</strong> {{ cliente.saldo_xp }} XP ({{ cliente.get_nivel_display }})
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="row">
+            {% for recompensa in recompensas %}
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="services-caption {% if forloop.counter == 2 %}active {% endif %}text-center mb-30">
+                    <div class="service-icon">
+                        {% if recompensa.imagem %}
+                            <img src="{{ recompensa.imagem.url }}" alt="{{ recompensa.nome }}" style="width:84px;height:84px;object-fit:cover;border-radius:50%;">
+                        {% else %}
+                            <i class="{% if forloop.counter|divisibleby:3 %}flaticon-clock{% elif forloop.counter|divisibleby:2 %}flaticon-fitness{% else %}flaticon-healthcare-and-medical{% endif %}"></i>
+                        {% endif %}
+                    </div>
+                    <div class="service-cap">
+                        <h4><a href="{% url 'perfil' %}">{{ recompensa.nome }}</a></h4>
+                        <p>{{ recompensa.descricao }}</p>
+                        <p class="mt-2 font-weight-bold">{{ recompensa.custo_xp }} XP</p>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <p>Nenhuma recompensa disponível no momento.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if resgates %}
+        <div class="row mt-5">
+            <div class="col-12">
+                <h3 class="mb-3">Seus Resgates Recentes</h3>
+                <div class="table-responsive">
+                    <table class="table table-bordered bg-white">
+                        <thead>
+                            <tr>
+                                <th>Recompensa</th>
+                                <th>Voucher</th>
+                                <th>XP Gasto</th>
+                                <th>Status</th>
+                                <th>Data</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for resgate in resgates %}
+                            <tr>
+                                <td>{{ resgate.recompensa.nome }}</td>
+                                <td><code>{{ resgate.codigo_voucher|default:"-" }}</code></td>
+                                <td>{{ resgate.xp_gasto }} XP</td>
+                                <td>{{ resgate.get_status_display }}</td>
+                                <td>{{ resgate.data_resgate|date:"d/m/Y H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="text-center mt-4">
+            <a href="{% url 'perfil' %}" class="btn">Consultar Meu Saldo XP</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

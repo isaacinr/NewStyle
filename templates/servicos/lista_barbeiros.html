@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Barbeiros | NewStyle{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Nossa Equipe de Barbeiros</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<!--? Team Start -->
+<div class="team-area section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-8 col-lg-8 col-md-11 col-sm-11">
+                <div class="section-tittle text-center mb-100">
+                    <span>Profissionais Especialistas</span>
+                    <h2>Escolha o barbeiro ideal para o seu estilo</h2>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            {% for barbeiro in barbeiros %}
+            <div class="col-xl-4 col-lg-4 col-md-6">
+                <div class="single-team mb-80 text-center">
+                    <div class="team-img">
+                        {% if barbeiro.foto %}
+                            <img src="{{ barbeiro.foto.url }}" alt="{{ barbeiro.usuario.nome }}">
+                        {% elif forloop.counter|divisibleby:3 %}
+                            <img src="{% static 'img/gallery/team3.png' %}" alt="{{ barbeiro.usuario.nome }}">
+                        {% elif forloop.counter|divisibleby:2 %}
+                            <img src="{% static 'img/gallery/team2.png' %}" alt="{{ barbeiro.usuario.nome }}">
+                        {% else %}
+                            <img src="{% static 'img/gallery/team1.png' %}" alt="{{ barbeiro.usuario.nome }}">
+                        {% endif %}
+                    </div>
+                    <div class="team-caption">
+                        <span>
+                            {% for esp in barbeiro.especialidades.all %}
+                                {{ esp.nome }}{% if not forloop.last %} • {% endif %}
+                            {% empty %}
+                                Barbeiro Profissional
+                            {% endfor %}
+                        </span>
+                        <h3><a href="{% url 'criar_agendamento' %}">{{ barbeiro.usuario.nome }}</a></h3>
+                        {% if barbeiro.bio %}
+                        <p class="mt-2 px-3">{{ barbeiro.bio }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <p>Nenhum barbeiro ativo cadastrado no momento.</p>
+                <a href="{% url 'home' %}" class="btn mt-3">Voltar ao Início</a>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-2">
+            <a href="{% url 'criar_agendamento' %}" class="btn">Agendar Horário</a>
+        </div>
+    </div>
+</div>
+<!-- Team End -->
+{% endblock %}

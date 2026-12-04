@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Meu Perfil | NewStyle{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Meu Perfil &amp; Saldo XP</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="section-tittle text-center mb-50">
+                    <span>Área do Cliente</span>
+                    <h2>Dados da Conta e Pontuação</h2>
+                </div>
+                <div class="p-4 border bg-light">
+                    {% if user.is_authenticated %}
+                        <div class="row align-items-center mb-4">
+                            <div class="col-md-3 text-center mb-3 mb-md-0">
+                                {% if cliente and cliente.foto %}
+                                    <img src="{{ cliente.foto.url }}" alt="{{ user.nome }}" class="img-fluid rounded-circle" style="width:120px;height:120px;object-fit:cover;">
+                                {% else %}
+                                    <img src="{% static 'img/gallery/team1.png' %}" alt="{{ user.nome|default:user.username }}" class="img-fluid rounded-circle" style="width:120px;height:120px;object-fit:cover;">
+                                {% endif %}
+                            </div>
+                            <div class="col-md-9">
+                                <h4 class="mb-2">{{ user.nome|default:user.username }}</h4>
+                                <p class="mb-1"><strong>E-mail:</strong> {{ user.email|default:"Não informado" }}</p>
+                                <p class="mb-1"><strong>Telefone:</strong> {{ user.telefone|default:"Não informado" }}</p>
+                                <p class="mb-1"><strong>Perfil:</strong> {{ user.get_perfil_display|default:"Cliente" }}</p>
+                                {% if cliente %}
+                                    <p class="mb-1"><strong>Saldo de XP:</strong> {{ cliente.saldo_xp }} XP (Nível {{ cliente.get_nivel_display }})</p>
+                                    <p class="mb-1"><strong>Formato de Rosto:</strong> {{ cliente.get_formato_rosto_display|default:"Ainda não definido" }}</p>
+                                    <p class="mb-0"><strong>Agendamentos realizados:</strong> {{ total_agendamentos }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if cliente %}
+                        <hr>
+                        <h5 class="mb-3">Movimentações Recentes de XP</h5>
+                        <ul class="list-group mb-4">
+                            {% for mov in movimentacoes %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ mov.get_tipo_display }} — {{ mov.criado_em|date:"d/m/Y H:i" }}</span>
+                                <span class="font-weight-bold">{% if mov.pontos > 0 %}+{% endif %}{{ mov.pontos }} XP</span>
+                            </li>
+                            {% empty %}
+                            <li class="list-group-item">Nenhuma movimentação de XP registrada ainda.</li>
+                            {% endfor %}
+                        </ul>
+
+                        <h5 class="mb-3">Vouchers Resgatados</h5>
+                        <ul class="list-group mb-4">
+                            {% for resgate in resgates %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ resgate.recompensa.nome }} (<code>{{ resgate.codigo_voucher|default:"-" }}</code>)</span>
+                                <span>{{ resgate.get_status_display }}</span>
+                            </li>
+                            {% empty %}
+                            <li class="list-group-item">Nenhum resgate realizado ainda.</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    {% else %}
+                        <p class="mb-4 text-center">Faça login para visualizar seus dados pessoais, nível de fidelidade e histórico de XP acumulado.</p>
+                    {% endif %}
+                    <div class="d-flex flex-wrap justify-content-between align-items-center">
+                        <a href="{% url 'meus_agendamentos' %}" class="btn mb-2">Meus Agendamentos</a>
+                        <a href="{% url 'clube_fidelidade' %}" class="btn mb-2">Clube de Fidelidade</a>
+                        {% if not user.is_authenticated %}
+                            <a href="{% url 'login' %}" class="btn mb-2">Entrar</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

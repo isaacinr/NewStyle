@@ -19,6 +19,7 @@ class Agendamento(models.Model):
     valor_total = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     xp_gerado = models.IntegerField(default=0)
     observacao = models.TextField(blank=True, null=True)
+    xp_creditado = models.BooleanField(default=False)
     servicos = models.ManyToManyField(Servico, through='ItemAgendamento')
 
     def __str__(self):
