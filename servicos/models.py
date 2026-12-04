@@ -15,6 +15,7 @@ class Barbeiro(models.Model):
     id_barbeiro = models.AutoField(primary_key=True)
     usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name='barbeiro')
     bio = models.TextField(blank=True, null=True)
+    foto = models.ImageField(upload_to='barbeiros/', blank=True, null=True)
     ativo = models.BooleanField(default=True)
     especialidades = models.ManyToManyField(
         Especialidade,
@@ -62,6 +63,8 @@ class Servico(models.Model):
     preco = models.DecimalField(max_digits=8, decimal_places=2)
     duracao_min = models.IntegerField(help_text="Duração em minutos")
     xp_gerado = models.IntegerField(default=10)
+    prompt_ia = models.TextField(blank=True, null=True)
+    imagem_exemplo = models.ImageField(upload_to='servicos/', blank=True, null=True)
     ativo = models.BooleanField(default=True)
 
     def __str__(self):

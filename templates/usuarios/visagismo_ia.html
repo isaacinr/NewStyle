@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Visagismo &amp; IA | NewStyle{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Consultoria de Visagismo &amp; IA</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="about-area section-padding30 position-relative">
+    <div class="container">
+        <div class="row align-items-center mb-5">
+            <div class="col-lg-6 col-md-11">
+                <div class="about-img">
+                    <img src="{% static 'img/gallery/about.png' %}" alt="Consultoria de Visagismo NewStyle">
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-12">
+                <div class="about-caption">
+                    <div class="section-tittle section-tittle3 mb-35">
+                        <span>Provador Virtual com IA</span>
+                        <h2>Descubra o corte ideal para o formato do seu rosto</h2>
+                    </div>
+                    <p class="mb-30 pera-bottom">Esta área será integrada ao guia interativo de formatos de rosto (oval, quadrado, redondo, triangular e diamante) e ao provador virtual de cortes com Inteligência Artificial.</p>
+                    <p class="pera-top mb-50">Envie uma foto, explore sugestões personalizadas de visagismo e agende diretamente o corte escolhido com nossos especialistas.</p>
+                    <a href="{% url 'criar_agendamento' %}" class="btn">Agendar Consultoria</a>
+                    <a href="{% url 'lista_servicos' %}" class="btn ml-2">Ver Catálogo</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <h3 class="mb-4">Prompts de Estilos Disponíveis no Catálogo</h3>
+            </div>
+            {% for servico in servicos_ia %}
+            <div class="col-md-6 mb-3">
+                <div class="p-3 border bg-light h-100">
+                    <h5 class="mb-2">{{ servico.nome }}</h5>
+                    <p class="mb-1 text-muted">{{ servico.descricao }}</p>
+                    <small><strong>Prompt IA:</strong> {{ servico.prompt_ia }}</small>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <p>Nenhum prompt de IA cadastrado nos serviços no momento.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

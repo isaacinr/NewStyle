@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Agendar Horário | NewStyle{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Novo Agendamento</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="contact-section section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="section-tittle text-center mb-50">
+                    <span>Agendamento Inteligente</span>
+                    <h2>Reserve seu horário na NewStyle</h2>
+                </div>
+                <div class="p-4 border bg-light">
+                    <div class="form-group mb-3">
+                        <label for="id_barbeiro">Barbeiro disponível</label>
+                        <select id="id_barbeiro" class="form-control">
+                            {% for barbeiro in barbeiros %}
+                                <option value="{{ barbeiro.id_barbeiro }}">{{ barbeiro.usuario.nome }}</option>
+                            {% empty %}
+                                <option value="">Nenhum barbeiro cadastrado</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label>Serviços disponíveis</label>
+                        <ul class="list-group">
+                            {% for servico in servicos %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ servico.nome }} ({{ servico.duracao_min }} min)</span>
+                                <strong>R$ {{ servico.preco }} • +{{ servico.xp_gerado }} XP</strong>
+                            </li>
+                            {% empty %}
+                            <li class="list-group-item">Nenhum serviço disponível no momento.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center">
+                        <a href="{% url 'lista_servicos' %}" class="btn mb-2">Ver Serviços</a>
+                        <a href="{% url 'meus_agendamentos' %}" class="btn mb-2">Meus Agendamentos</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

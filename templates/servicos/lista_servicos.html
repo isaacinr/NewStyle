@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Serviços | NewStyle{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Catálogo de Serviços</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<!--? Services Area Start -->
+<section class="service-area section-padding30">
+    <div class="container">
+        <div class="row d-flex justify-content-center">
+            <div class="col-xl-7 col-lg-8 col-md-11 col-sm-11">
+                <div class="section-tittle text-center mb-90">
+                    <span>Nossos Serviços</span>
+                    <h2>Cortes, barba e experiências com XP garantido</h2>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            {% for servico in servicos %}
+            <div class="col-xl-4 col-lg-4 col-md-6">
+                <div class="services-caption {% if forloop.counter == 2 %}active {% endif %}text-center mb-30">
+                    <div class="service-icon">
+                        {% if servico.imagem_exemplo %}
+                            <img src="{{ servico.imagem_exemplo.url }}" alt="{{ servico.nome }}" style="width:84px;height:84px;object-fit:cover;border-radius:50%;">
+                        {% else %}
+                            <i class="{% if forloop.counter|divisibleby:3 %}flaticon-clock{% elif forloop.counter|divisibleby:2 %}flaticon-fitness{% else %}flaticon-healthcare-and-medical{% endif %}"></i>
+                        {% endif %}
+                    </div>
+                    <div class="service-cap">
+                        <h4><a href="{% url 'criar_agendamento' %}">{{ servico.nome }}</a></h4>
+                        <p>{{ servico.descricao }}</p>
+                        <p class="mt-2 font-weight-bold">R$ {{ servico.preco }} • {{ servico.duracao_min }} min • +{{ servico.xp_gerado }} XP</p>
+                        <a href="{% url 'criar_agendamento' %}" class="btn mt-3">Agendar</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <p>Nenhum serviço disponível no momento.</p>
+                <a href="{% url 'home' %}" class="btn mt-3">Voltar ao Início</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+<!-- Services Area End -->
+{% endblock %}

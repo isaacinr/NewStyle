@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Meus Agendamentos | NewStyle{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Meus Agendamentos</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="section-tittle text-center mb-50">
+                    <span>Histórico e Agenda</span>
+                    <h2>Acompanhe seus atendimentos</h2>
+                </div>
+
+                {% if not user.is_authenticated %}
+                <div class="p-4 border bg-light text-center">
+                    <p class="mb-4">Faça login para visualizar seus agendamentos confirmados, pendentes e concluídos.</p>
+                    <a href="{% url 'login' %}" class="btn">Entrar na Conta</a>
+                    <a href="{% url 'criar_agendamento' %}" class="btn ml-2">Novo Agendamento</a>
+                </div>
+                {% else %}
+                    {% if agendamentos %}
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered bg-white">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Data / Hora</th>
+                                    <th>Barbeiro</th>
+                                    <th>Serviços</th>
+                                    <th>Valor</th>
+                                    <th>XP</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for agendamento in agendamentos %}
+                                <tr>
+                                    <td>#{{ agendamento.id_agendamento }}</td>
+                                    <td>{{ agendamento.data_hora_inicio|date:"d/m/Y H:i" }}</td>
+                                    <td>{{ agendamento.barbeiro.usuario.nome }}</td>
+                                    <td>
+                                        {% for servico in agendamento.servicos.all %}
+                                            {{ servico.nome }}{% if not forloop.last %}, {% endif %}
+                                        {% empty %}
+                                            -
+                                        {% endfor %}
+                                    </td>
+                                    <td>R$ {{ agendamento.valor_total }}</td>
+                                    <td>+{{ agendamento.xp_gerado }} XP</td>
+                                    <td>{{ agendamento.get_status_display }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="p-4 border bg-light text-center">
+                        <p class="mb-4">Você ainda não possui agendamentos registrados.</p>
+                    </div>
+                    {% endif %}
+                    <div class="text-center mt-4">
+                        <a href="{% url 'criar_agendamento' %}" class="btn">Fazer Novo Agendamento</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
