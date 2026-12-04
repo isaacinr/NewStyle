@@ -79,6 +79,9 @@
                                                 <a href="{% url 'clube_fidelidade' %}">Fidelidade</a>
                                             </li>
                                             {% if user.is_authenticated %}
+                                                {% if user.is_staff or user.perfil == 'admin' %}
+                                                    <li class="d-lg-none"><a href="{% url 'admin:index' %}">Painel Admin</a></li>
+                                                {% endif %}
                                                 <li class="d-lg-none"><a href="{% url 'perfil' %}">Meu Perfil</a></li>
                                                 <li class="d-lg-none"><a href="{% url 'logout' %}">Sair</a></li>
                                             {% else %}
@@ -90,7 +93,12 @@
                                 </div>
                                 <div class="header-right-btn f-right d-none d-lg-flex align-items-center ml-30">
                                     {% if user.is_authenticated %}
-                                        <a href="{% url 'perfil' %}" class="btn header-btn">Meu Perfil</a>
+                                        {% if user.is_staff or user.perfil == 'admin' %}
+                                            <a href="{% url 'admin:index' %}" class="btn header-btn">Painel Admin</a>
+                                            <a href="{% url 'perfil' %}" class="btn header-btn ml-2">Meu Perfil</a>
+                                        {% else %}
+                                            <a href="{% url 'perfil' %}" class="btn header-btn">Meu Perfil</a>
+                                        {% endif %}
                                         <a href="{% url 'logout' %}" class="btn header-btn ml-2">Sair</a>
                                     {% else %}
                                         <a href="{% url 'login' %}" class="btn header-btn">Entrar</a>
@@ -110,6 +118,20 @@
         <!-- Header End -->
     </header>
     <main>
+        {% block messages %}
+        {% if messages %}
+        <div style="position: fixed; top: 100px; right: 20px; z-index: 1050; width: 100%; max-width: 420px;">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Fechar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endblock %}
         {% block content %}
         {% endblock %}
     </main>

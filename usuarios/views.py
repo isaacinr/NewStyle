@@ -1,9 +1,13 @@
-from django.contrib.auth import logout
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from agendamentos.models import Agendamento
 from fidelidade.models import MovimentacaoXP, Resgate
 from servicos.models import Servico
+from .forms import CadastroClienteForm
+from .models import Usuario
 
 
 def visagismo_ia(request):
@@ -18,13 +22,91 @@ def visagismo_ia(request):
 
 
 def login_view(request):
-    """Renderiza a página de autenticação do usuário."""
-    return render(request, 'usuarios/login.html')
+    """Autentica o usuário por username ou e-mail e inicia a sessão.
+
+    Usuários já autenticados são redirecionados para a página inicial.
+    Após autenticação bem-sucedida, respeita o parâmetro ``next`` apenas
+    quando ele aponta para um destino seguro do mesmo host.
+    """
+    if request.user.is_authenticated:
+        return redirect('home')
+
+    next_url = request.POST.get('next') or request.GET.get('next', '')
+    identificador = ''
+
+    if request.method == 'POST':
+        identificador = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+
+        user = None
+        if identificador and password:
+            # Tenta autenticar diretamente pelo username informado
+            user = authenticate(request, username=identificador, password=password)
+
+            # Caso não encontre pelo username, tenta resolver o usuário pelo e-mail
+            if user is None:
+                usuario_por_email = Usuario.objects.filter(
+                    email__iexact=identificador
+                ).first()
+                if usuario_por_email is not None:
+                    user = authenticate(
+                        request,
+                        username=usuario_por_email.username,
+                        password=password,
+                    )
+
+        if user is not None and user.is_active:
+            login(request, user)
+            nome_exibicao = user.nome or user.username
+            messages.success(request, f'Bem-vindo(a), {nome_exibicao}!')
+
+            if next_url and url_has_allowed_host_and_scheme(
+                url=next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
+            return redirect('home')
+
+        messages.error(
+            request,
+            'Usuário/e-mail ou senha inválidos, ou conta inativa.',
+        )
+
+    context = {
+        'next': next_url,
+        'username': identificador,
+    }
+    return render(request, 'usuarios/login.html', context)
 
 
 def cadastro_view(request):
-    """Renderiza a página de cadastro de novos clientes."""
-    return render(request, 'usuarios/cadastro.html')
+    """Cadastra um novo cliente, cria o perfil Cliente vinculado e inicia a sessão.
+
+    Usuários já autenticados são redirecionados para a página inicial.
+    O perfil criado é sempre ``cliente`` (nunca aceito do formulário).
+    """
+    if request.user.is_authenticated:
+        return redirect('home')
+
+    if request.method == 'POST':
+        form = CadastroClienteForm(request.POST)
+        if form.is_valid():
+            usuario = form.save()
+            login(
+                request,
+                usuario,
+                backend='django.contrib.auth.backends.ModelBackend',
+            )
+            messages.success(
+                request,
+                f'Conta criada com sucesso! Bem-vindo(a), {usuario.nome}!',
+            )
+            return redirect('home')
+    else:
+        form = CadastroClienteForm()
+
+    return render(request, 'usuarios/cadastro.html', {'form': form})
 
 
 def perfil_view(request):

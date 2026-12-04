@@ -3,6 +3,67 @@
 
 {% block title %}Serviços | NewStyle{% endblock %}
 
+{% block messages %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .servico-card-inativo {
+        opacity: 0.85;
+        border: 1px dashed #adb5bd;
+    }
+    .servico-badge-inativo {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        padding: 6px 10px;
+        text-transform: uppercase;
+    }
+    .servico-admin-actions {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #e2e6ea;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .servico-admin-btn {
+        display: inline-block;
+        padding: 8px 16px;
+        font-family: "Oswald", sans-serif;
+        font-size: 13px;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        border-radius: 3px;
+        transition: all 0.2s ease;
+    }
+    .servico-admin-btn-edit {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+    .servico-admin-btn-edit:hover {
+        background-color: #d19f68;
+        color: #000000 !important;
+    }
+    .servico-admin-btn-delete {
+        background-color: #c82333;
+        color: #ffffff !important;
+    }
+    .servico-admin-btn-delete:hover {
+        background-color: #a71d2a;
+        color: #ffffff !important;
+    }
+    .servico-admin-btn-disabled {
+        background-color: #6c757d;
+        color: #ffffff !important;
+        opacity: 0.75;
+        cursor: default;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <!--? Hero Start -->
 <div class="slider-area2">
@@ -23,18 +84,45 @@
 <!--? Services Area Start -->
 <section class="service-area section-padding30">
     <div class="container">
+        {% if messages %}
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Fechar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
         <div class="row d-flex justify-content-center">
             <div class="col-xl-7 col-lg-8 col-md-11 col-sm-11">
-                <div class="section-tittle text-center mb-90">
+                <div class="section-tittle text-center {% if is_admin %}mb-40{% else %}mb-90{% endif %}">
                     <span>Nossos Serviços</span>
                     <h2>Cortes, barba e experiências com XP garantido</h2>
                 </div>
             </div>
         </div>
+
+        {% if is_admin %}
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <a href="{% url 'criar_servico' %}" class="btn">Novo Serviço</a>
+            </div>
+        </div>
+        {% endif %}
+
         <div class="row">
             {% for servico in servicos %}
             <div class="col-xl-4 col-lg-4 col-md-6">
-                <div class="services-caption {% if forloop.counter == 2 %}active {% endif %}text-center mb-30">
+                <div class="services-caption position-relative {% if forloop.counter == 2 %}active {% endif %}{% if not servico.ativo %}servico-card-inativo {% endif %}text-center mb-30">
+                    {% if not servico.ativo %}
+                        <span class="badge badge-secondary servico-badge-inativo">Inativo</span>
+                    {% endif %}
                     <div class="service-icon">
                         {% if servico.imagem_exemplo %}
                             <img src="{{ servico.imagem_exemplo.url }}" alt="{{ servico.nome }}" style="width:84px;height:84px;object-fit:cover;border-radius:50%;">
@@ -43,17 +131,36 @@
                         {% endif %}
                     </div>
                     <div class="service-cap">
-                        <h4><a href="{% url 'criar_agendamento' %}">{{ servico.nome }}</a></h4>
+                        <h4><a href="{% url 'detalhe_servico' servico.pk %}">{{ servico.nome }}</a></h4>
                         <p>{{ servico.descricao }}</p>
                         <p class="mt-2 font-weight-bold">R$ {{ servico.preco }} • {{ servico.duracao_min }} min • +{{ servico.xp_gerado }} XP</p>
-                        <a href="{% url 'criar_agendamento' %}" class="btn mt-3">Agendar</a>
+                        {% if servico.ativo %}
+                            <a href="{% url 'criar_agendamento' %}" class="btn mt-3">Agendar</a>
+                        {% else %}
+                            <a href="{% url 'detalhe_servico' servico.pk %}" class="btn mt-3">Ver Detalhes</a>
+                        {% endif %}
+
+                        {% if is_admin %}
+                        <div class="servico-admin-actions">
+                            <a href="{% url 'editar_servico' servico.pk %}" class="servico-admin-btn servico-admin-btn-edit">Editar</a>
+                            {% if servico.ativo %}
+                                <a href="{% url 'excluir_servico' servico.pk %}" class="servico-admin-btn servico-admin-btn-delete">Excluir</a>
+                            {% else %}
+                                <span class="servico-admin-btn servico-admin-btn-disabled">Desativado</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
             {% empty %}
             <div class="col-12 text-center py-5">
                 <p>Nenhum serviço disponível no momento.</p>
-                <a href="{% url 'home' %}" class="btn mt-3">Voltar ao Início</a>
+                {% if is_admin %}
+                    <a href="{% url 'criar_servico' %}" class="btn mt-3">Cadastrar Primeiro Serviço</a>
+                {% else %}
+                    <a href="{% url 'home' %}" class="btn mt-3">Voltar ao Início</a>
+                {% endif %}
             </div>
             {% endfor %}
         </div>

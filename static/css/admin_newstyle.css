@@ -1,0 +1,453 @@
+/*
+ * Tema visual NewStyle para o Django Admin.
+ * Cores e tipografia extraídas de static/css/style.css:
+ * - Destaque dourado: #d19f68 (hover: #af804d)
+ * - Fundo escuro principal: #16161a
+ * - Azul escuro (títulos/cards): #1d2434
+ * - Fundos claros: #ffffff / #f8f8f8 / #f5f5f5
+ * - Fontes: Oswald (títulos e botões) e Poppins (corpo)
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap");
+
+/* =========================
+   Modo claro (padrão)
+   ========================= */
+html[data-theme="light"],
+:root {
+    --primary: #1d2434;
+    --secondary: #16161a;
+    --accent: #d19f68;
+    --primary-fg: #ffffff;
+
+    --body-fg: #1d2434;
+    --body-bg: #f8f8f8;
+    --body-quiet-color: #5c6475;
+    --body-medium-color: #364057;
+    --body-loud-color: #16161a;
+
+    --header-color: #f8f8f8;
+    --header-branding-color: #d19f68;
+    --header-bg: #16161a;
+    --header-link-color: #ffffff;
+
+    --breadcrumbs-fg: #e6dfd5;
+    --breadcrumbs-link-fg: #d19f68;
+    --breadcrumbs-bg: #1d2434;
+
+    --link-fg: #1d2434;
+    --link-hover-color: #af804d;
+    --link-selected-fg: #af804d;
+
+    --hairline-color: #e4e7ee;
+    --border-color: #d4d9e4;
+
+    --error-fg: #c82333;
+
+    --darkened-bg: #ffffff;
+    --selected-bg: #f3ece2;
+    --selected-row: #fbf6ef;
+
+    --button-fg: #000000;
+    --button-bg: #d19f68;
+    --button-hover-bg: #af804d;
+    --default-button-bg: #d19f68;
+    --default-button-hover-bg: #af804d;
+    --close-button-bg: #1d2434;
+    --close-button-hover-bg: #2e3850;
+    --delete-button-bg: #c82333;
+    --delete-button-hover-bg: #a71d2a;
+
+    --object-tools-fg: #ffffff;
+    --object-tools-bg: #1d2434;
+    --object-tools-hover-bg: #af804d;
+
+    --font-family-primary: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-family-heading: "Oswald", "Poppins", sans-serif;
+}
+
+/* =========================
+   Modo escuro (automático e manual)
+   ========================= */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --primary: #1d2434;
+        --secondary: #16161a;
+        --accent: #d19f68;
+        --primary-fg: #ffffff;
+
+        --body-fg: #f1f3f5;
+        --body-bg: #121318;
+        --body-quiet-color: #b8c0cf;
+        --body-medium-color: #d6dbe4;
+        --body-loud-color: #ffffff;
+
+        --header-color: #f8f8f8;
+        --header-branding-color: #d19f68;
+        --header-bg: #16161a;
+        --header-link-color: #ffffff;
+
+        --breadcrumbs-fg: #d6dbe4;
+        --breadcrumbs-link-fg: #e2b98a;
+        --breadcrumbs-bg: #1d2434;
+
+        --link-fg: #e2b98a;
+        --link-hover-color: #d19f68;
+        --link-selected-fg: #d19f68;
+
+        --hairline-color: #272e3f;
+        --border-color: #364057;
+
+        --darkened-bg: #1a1e29;
+        --selected-bg: #242b3c;
+        --selected-row: #2c261d;
+
+        --button-fg: #000000;
+        --button-bg: #d19f68;
+        --button-hover-bg: #af804d;
+        --default-button-bg: #d19f68;
+        --default-button-hover-bg: #af804d;
+        --close-button-bg: #2a3348;
+        --close-button-hover-bg: #3b4763;
+        --object-tools-fg: #ffffff;
+        --object-tools-bg: #263046;
+        --object-tools-hover-bg: #af804d;
+    }
+}
+
+html[data-theme="dark"] {
+    --primary: #1d2434;
+    --secondary: #16161a;
+    --accent: #d19f68;
+    --primary-fg: #ffffff;
+
+    --body-fg: #f1f3f5;
+    --body-bg: #121318;
+    --body-quiet-color: #b8c0cf;
+    --body-medium-color: #d6dbe4;
+    --body-loud-color: #ffffff;
+
+    --header-color: #f8f8f8;
+    --header-branding-color: #d19f68;
+    --header-bg: #16161a;
+    --header-link-color: #ffffff;
+
+    --breadcrumbs-fg: #d6dbe4;
+    --breadcrumbs-link-fg: #e2b98a;
+    --breadcrumbs-bg: #1d2434;
+
+    --link-fg: #e2b98a;
+    --link-hover-color: #d19f68;
+    --link-selected-fg: #d19f68;
+
+    --hairline-color: #272e3f;
+    --border-color: #364057;
+
+    --darkened-bg: #1a1e29;
+    --selected-bg: #242b3c;
+    --selected-row: #2c261d;
+
+    --button-fg: #000000;
+    --button-bg: #d19f68;
+    --button-hover-bg: #af804d;
+    --default-button-bg: #d19f68;
+    --default-button-hover-bg: #af804d;
+    --close-button-bg: #2a3348;
+    --close-button-hover-bg: #3b4763;
+    --object-tools-fg: #ffffff;
+    --object-tools-bg: #263046;
+    --object-tools-hover-bg: #af804d;
+}
+
+/* =========================
+   Tipografia e cabeçalho
+   ========================= */
+body {
+    font-family: var(--font-family-primary);
+}
+
+h1, h2, h3, h4,
+.module caption,
+.module h2,
+.inline-group h2,
+#site-name {
+    font-family: var(--font-family-heading);
+    letter-spacing: 0.4px;
+}
+
+#header {
+    background: var(--header-bg);
+    border-bottom: 3px solid var(--accent);
+    padding: 12px 32px;
+}
+
+#branding {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+#site-name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+#site-name a:link,
+#site-name a:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--header-branding-color);
+    text-decoration: none;
+}
+
+#site-name a:hover {
+    color: #ffffff;
+}
+
+.admin-brand-logo {
+    height: 36px;
+    width: auto;
+    display: block;
+}
+
+.admin-brand-subtitle {
+    color: #d19f68;
+    font-size: 15px;
+    letter-spacing: 1px;
+    border-left: 1px solid rgba(209, 159, 104, 0.45);
+    padding-left: 12px;
+}
+
+#user-tools {
+    font-size: 12px;
+    letter-spacing: 0.4px;
+}
+
+#user-tools a,
+#user-tools button {
+    color: #ffffff;
+    border-bottom: 1px solid rgba(209, 159, 104, 0.45);
+}
+
+#user-tools a:hover,
+#user-tools button:hover {
+    color: #d19f68;
+    border-bottom-color: #d19f68;
+}
+
+/* =========================
+   Breadcrumbs e módulos
+   ========================= */
+div.breadcrumbs {
+    background: var(--breadcrumbs-bg);
+    border-bottom: 1px solid rgba(209, 159, 104, 0.25);
+    padding: 10px 32px;
+}
+
+div.breadcrumbs a:hover {
+    color: #ffffff;
+}
+
+.module,
+.inline-group {
+    background: var(--darkened-bg);
+    border: 1px solid var(--hairline-color);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(22, 22, 26, 0.05);
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+    background: var(--primary);
+    color: #ffffff;
+    border-bottom: 2px solid var(--accent);
+    padding: 10px 14px;
+    font-size: 14px;
+    text-transform: uppercase;
+}
+
+.module caption a.section:link,
+.module caption a.section:visited {
+    color: #ffffff;
+}
+
+.module caption a.section:hover {
+    color: var(--accent);
+}
+
+/* =========================
+   Tabelas e filtros laterais
+   ========================= */
+#result_list {
+    border-collapse: collapse;
+}
+
+#result_list thead th {
+    background: var(--primary);
+    color: #ffffff;
+    border-bottom: 2px solid var(--accent);
+}
+
+#result_list thead th a:link,
+#result_list thead th a:visited {
+    color: #ffffff;
+}
+
+#result_list thead th.sorted {
+    background: #273147;
+}
+
+#changelist-filter {
+    background: var(--darkened-bg);
+    border: 1px solid var(--hairline-color);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+#changelist-filter h2 {
+    background: var(--primary);
+    color: #ffffff;
+    border-bottom: 2px solid var(--accent);
+    text-transform: uppercase;
+}
+
+#changelist-filter li.selected {
+    border-left: 4px solid var(--accent);
+}
+
+#changelist-filter li.selected a {
+    color: var(--link-selected-fg);
+    font-weight: 600;
+}
+
+/* =========================
+   Botões
+   ========================= */
+.button,
+input[type=submit],
+input[type=button],
+.submit-row input,
+a.button {
+    font-family: var(--font-family-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 500;
+    border-radius: 3px;
+    background: var(--button-bg);
+    color: var(--button-fg);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.button:hover,
+input[type=submit]:hover,
+input[type=button]:hover,
+.submit-row input:hover,
+a.button:hover {
+    background: var(--button-hover-bg);
+    color: #ffffff;
+}
+
+.button.default,
+input[type=submit].default,
+.submit-row input.default {
+    background: var(--default-button-bg);
+    color: #000000;
+    font-weight: 600;
+}
+
+.button.default:hover,
+input[type=submit].default:hover,
+.submit-row input.default:hover {
+    background: var(--default-button-hover-bg);
+    color: #ffffff;
+}
+
+.submit-row a.deletelink {
+    font-family: var(--font-family-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border-radius: 3px;
+    color: #ffffff;
+}
+
+.object-tools a:link,
+.object-tools a:visited {
+    font-family: var(--font-family-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-radius: 3px;
+    background: var(--object-tools-bg);
+    color: var(--object-tools-fg);
+}
+
+.object-tools a:hover {
+    background: var(--object-tools-hover-bg);
+    color: #ffffff;
+}
+
+/* =========================
+   Miniaturas de imagens no admin
+   ========================= */
+.admin-thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    display: block;
+}
+
+/* =========================
+   Tela de login do Django Admin
+   ========================= */
+body.login {
+    background: #16161a;
+}
+
+body.login #container {
+    background: var(--darkened-bg);
+    border: 1px solid rgba(209, 159, 104, 0.35);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+
+body.login #header {
+    padding: 20px 24px;
+    justify-content: center;
+}
+
+body.login #branding {
+    justify-content: center;
+}
+
+body.login .submit-row {
+    padding-top: 16px;
+    text-align: center;
+}
+
+body.login .submit-row input[type=submit] {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 15px;
+}
+
+.admin-login-back {
+    margin-top: 14px;
+    text-align: center;
+}
+
+.admin-login-back a {
+    color: var(--link-fg);
+    font-size: 13px;
+    text-decoration: underline;
+}
+
+.admin-login-back a:hover {
+    color: var(--accent);
+}
