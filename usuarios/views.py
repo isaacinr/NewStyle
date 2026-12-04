@@ -108,10 +108,54 @@ def cadastro_view(request):
 
     return render(request, 'usuarios/cadastro.html', {'form': form})
 
+        if Usuario.objects.filter(username__iexact=username).exists():
+            messages.error(request, 'Este nome de usuário já está em uso.')
+            return render(
+                request,
+                'usuarios/cadastro.html',
+                {'form_data': form_data, 'formatos_rosto': Cliente.FORMATO_ROSTO_CHOICES},
+            )
 
+        if Usuario.objects.filter(email__iexact=email).exists():
+            messages.error(request, 'Já existe uma conta cadastrada com este e-mail.')
+            return render(
+                request,
+                'usuarios/cadastro.html',
+                {'form_data': form_data, 'formatos_rosto': Cliente.FORMATO_ROSTO_CHOICES},
+            )
+
+        if formato_rosto and formato_rosto not in formatos_validos:
+            formato_rosto = ''
+
+        with transaction.atomic():
+            user = Usuario.objects.create_user(
+                username=username,
+                email=email,
+                password=password,
+                nome=nome,
+                telefone=telefone or None,
+                perfil='cliente',
+            )
+            Cliente.objects.create(
+                usuario=user,
+                formato_rosto=formato_rosto or None,
+            )
+
+        login(request, user)
+        messages.success(request, 'Cadastro realizado com sucesso! Bem-vindo(a) à NewStyle.')
+        return redirect('home')
+
+    return render(
+        request,
+        'usuarios/cadastro.html',
+        {'formatos_rosto': Cliente.FORMATO_ROSTO_CHOICES},
+    )
+
+
+@login_required
 def perfil_view(request):
-    """Renderiza a página de perfil do usuário e saldo de XP."""
-    cliente = getattr(request.user, 'cliente', None) if request.user.is_authenticated else None
+    """Renderiza a página de perfil do usuário autenticado e seu saldo de XP."""
+    cliente = getattr(request.user, 'cliente', None)
     resgates = (
         Resgate.objects.filter(cliente=cliente)
         .select_related('recompensa')
@@ -135,7 +179,26 @@ def perfil_view(request):
     return render(request, 'usuarios/perfil.html', context)
 
 
+@login_required
+def painel_admin_view(request):
+    """Painel administrativo interno restrito a membros da equipe (is_staff)."""
+    if not request.user.is_staff:
+        messages.error(request, 'Acesso restrito: apenas administradores podem acessar esta página.')
+        return redirect('home')
+
+    context = {
+        'total_usuarios': Usuario.objects.count(),
+        'total_clientes': Cliente.objects.count(),
+        'total_barbeiros': Barbeiro.objects.filter(ativo=True).count(),
+        'total_servicos': Servico.objects.filter(ativo=True).count(),
+        'total_agendamentos': Agendamento.objects.count(),
+        'total_recompensas': Recompensa.objects.filter(ativo=True).count(),
+    }
+    return render(request, 'usuarios/painel_admin.html', context)
+
+
 def logout_view(request):
     """Encerra a sessão do usuário e redireciona para a página inicial."""
     logout(request)
+    messages.info(request, 'Você saiu da sua conta.')
     return redirect('home')

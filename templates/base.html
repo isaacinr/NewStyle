@@ -78,6 +78,9 @@
                                             <li class="{% if request.resolver_match.url_name == 'clube_fidelidade' %}active{% endif %}">
                                                 <a href="{% url 'clube_fidelidade' %}">Fidelidade</a>
                                             </li>
+                                            {% if user.is_staff %}
+                                                <li><a href="{% url 'admin:index' %}" class="text-warning">Admin</a></li>
+                                            {% endif %}
                                             {% if user.is_authenticated %}
                                                 {% if user.is_staff or user.perfil == 'admin' %}
                                                     <li class="d-lg-none"><a href="{% url 'admin:index' %}">Painel Admin</a></li>
