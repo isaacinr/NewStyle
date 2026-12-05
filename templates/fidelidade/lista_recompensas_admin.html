@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Gerenciar Recompensas | NewStyle{% endblock %}
+
+{% block content %}
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="hero-cap hero-cap2 pt-70 text-center">
+                <h2>Gerenciar Recompensas</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section-padding30">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>Recompensas cadastradas</h3>
+            <a href="{% url 'criar_recompensa' %}" class="btn">Nova Recompensa</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered bg-white">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Custo em XP</th>
+                        <th>Disponibilidade</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for recompensa in recompensas %}
+                    <tr>
+                        <td>{{ recompensa.nome }}</td>
+                        <td>{{ recompensa.custo_xp }} XP</td>
+                        <td>{% if recompensa.ativo %}Ativa{% else %}Desativada{% endif %}</td>
+                        <td class="text-nowrap">
+                            <a href="{% url 'detalhe_recompensa' recompensa.pk %}" class="btn btn-sm">Detalhes</a>
+                            <a href="{% url 'editar_recompensa' recompensa.pk %}" class="btn btn-sm">Editar</a>
+                            {% if recompensa.ativo %}
+                            <a href="{% url 'excluir_recompensa' recompensa.pk %}" class="btn btn-sm">Desativar</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center">Nenhuma recompensa cadastrada.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <a href="{% url 'clube_fidelidade' %}" class="btn">Voltar ao Clube de Fidelidade</a>
+    </div>
+</section>
+{% endblock %}

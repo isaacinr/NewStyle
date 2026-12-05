@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Desativar Recompensa | NewStyle{% endblock %}
+
+{% block content %}
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="hero-cap hero-cap2 pt-70 text-center">
+                <h2>Desativar Recompensa</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="p-4 border bg-light">
+                    <p>
+                        Deseja desativar <strong>{{ recompensa.nome }}</strong>?
+                        Ela deixará de aparecer no clube, mas os resgates e vouchers existentes serão preservados.
+                    </p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn">Confirmar Desativação</button>
+                        <a href="{% url 'detalhe_recompensa' recompensa.pk %}" class="btn ml-2">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

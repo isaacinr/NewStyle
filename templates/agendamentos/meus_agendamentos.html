@@ -48,12 +48,13 @@
                                     <th>Valor</th>
                                     <th>XP</th>
                                     <th>Status</th>
+                                    <th>Ações</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for agendamento in agendamentos %}
                                 <tr>
-                                    <td>#{{ agendamento.id_agendamento }}</td>
+                                    <td><a href="{% url 'detalhe_agendamento' agendamento.pk %}">#{{ agendamento.id_agendamento }}</a></td>
                                     <td>{{ agendamento.data_hora_inicio|date:"d/m/Y H:i" }}</td>
                                     <td>{{ agendamento.barbeiro.usuario.nome }}</td>
                                     <td>
@@ -66,6 +67,26 @@
                                     <td>R$ {{ agendamento.valor_total }}</td>
                                     <td>+{{ agendamento.xp_gerado }} XP</td>
                                     <td>{{ agendamento.get_status_display }}</td>
+                                    <td class="text-nowrap">
+                                        {% if agendamento.status == 'pendente' or agendamento.status == 'confirmado' %}
+                                        <a href="{% url 'editar_agendamento' agendamento.pk %}" class="btn btn-sm mb-1">Editar</a>
+                                        <form method="post" action="{% url 'cancelar_agendamento' agendamento.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm mb-1" onclick="return confirm('Deseja cancelar este agendamento?')">Cancelar</button>
+                                        </form>
+                                        {% endif %}
+                                        {% if user.is_staff or user.perfil == 'admin' %}
+                                            {% if agendamento.status == 'pendente' or agendamento.status == 'confirmado' %}
+                                            <form method="post" action="{% url 'concluir_agendamento' agendamento.pk %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm mb-1" onclick="return confirm('Confirmar conclusão do atendimento e crédito do XP?')">Concluir</button>
+                                            </form>
+                                            {% endif %}
+                                        {% endif %}
+                                        {% if agendamento.status == 'pendente' or agendamento.status == 'cancelado' %}
+                                        <a href="{% url 'excluir_agendamento' agendamento.pk %}" class="btn btn-sm mb-1">Excluir</a>
+                                        {% endif %}
+                                    </td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
