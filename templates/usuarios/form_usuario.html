@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ titulo }} | NewStyle{% endblock %}
+
+{% block messages %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .usuario-form-card label {
+        font-weight: 600;
+        color: #1d2434;
+    }
+    .usuario-btn-cancelar {
+        display: inline-block;
+        padding: 14px 28px;
+        font-family: "Oswald", sans-serif;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background-color: #ffffff;
+        color: #1d2434 !important;
+        border: 1px solid #1d2434;
+        border-radius: 3px;
+        transition: all 0.2s ease;
+    }
+    .usuario-btn-cancelar:hover {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+    .usuario-foto-preview {
+        max-width: 150px;
+        max-height: 150px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid #dee2e6;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>{{ titulo }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="contact-section section-padding30">
+    <div class="container">
+        {% if messages %}
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-8">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Fechar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="section-tittle text-center mb-40">
+                    <span>Gerenciamento de Usuários &amp; Clientes</span>
+                    <h2>{{ subtitulo }}</h2>
+                </div>
+
+                <form class="form-contact usuario-form-card p-4 p-md-5 border bg-light rounded" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Corrija os erros abaixo antes de continuar:</strong>
+                        {% if form.non_field_errors %}
+                        <ul class="mb-0 mt-2 pl-3">
+                            {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <h5 class="mb-3">Dados de Acesso e Conta</h5>
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.nome.id_for_label }}">{{ form.nome.label }} *</label>
+                            {{ form.nome }}
+                            {% for error in form.nome.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
+                            {{ form.email }}
+                            {% for error in form.email.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.telefone.id_for_label }}">{{ form.telefone.label }}</label>
+                            {{ form.telefone }}
+                            {% for error in form.telefone.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.perfil.id_for_label }}">{{ form.perfil.label }} *</label>
+                            {{ form.perfil }}
+                            {% for error in form.perfil.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.password.id_for_label }}">{{ form.password.label }}{% if not usuario_alvo %} *{% endif %}</label>
+                            {{ form.password }}
+                            {% for error in form.password.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.password_confirm.id_for_label }}">{{ form.password_confirm.label }}{% if not usuario_alvo %} *{% endif %}</label>
+                            {{ form.password_confirm }}
+                            {% for error in form.password_confirm.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-group form-check mb-4">
+                        {{ form.is_active }}
+                        <label class="form-check-label" for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+                        {% for error in form.is_active.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <hr class="my-4">
+                    <h5 class="mb-3">Dados do Perfil Cliente (Fidelidade &amp; Visagismo)</h5>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-4 mb-3">
+                            <label for="{{ form.saldo_xp.id_for_label }}">{{ form.saldo_xp.label }}</label>
+                            {{ form.saldo_xp }}
+                            {% for error in form.saldo_xp.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group col-md-4 mb-3">
+                            <label for="{{ form.nivel.id_for_label }}">{{ form.nivel.label }}</label>
+                            {{ form.nivel }}
+                            {% for error in form.nivel.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group col-md-4 mb-3">
+                            <label for="{{ form.formato_rosto.id_for_label }}">{{ form.formato_rosto.label }}</label>
+                            {{ form.formato_rosto }}
+                            {% for error in form.formato_rosto.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.data_nascimento.id_for_label }}">{{ form.data_nascimento.label }}</label>
+                            {{ form.data_nascimento }}
+                            {% for error in form.data_nascimento.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group col-md-6 mb-4">
+                            <label for="{{ form.foto.id_for_label }}">{{ form.foto.label }}</label>
+                            {% if usuario_alvo and usuario_alvo.cliente and usuario_alvo.cliente.foto %}
+                            <div class="mb-2">
+                                <p class="small text-muted mb-1">Foto atual:</p>
+                                <img src="{{ usuario_alvo.cliente.foto.url }}" alt="{{ usuario_alvo.nome|default:usuario_alvo.username }}" class="usuario-foto-preview">
+                            </div>
+                            {% endif %}
+                            {{ form.foto }}
+                            {% for error in form.foto.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 12px;">
+                        <button type="submit" class="btn">{{ texto_botao }}</button>
+                        <div class="d-flex flex-wrap" style="gap: 10px;">
+                            {% if usuario_alvo %}
+                                <a href="{% url 'detalhe_usuario' usuario_alvo.pk %}" class="usuario-btn-cancelar">Cancelar</a>
+                            {% else %}
+                                <a href="{% url 'lista_usuarios' %}" class="usuario-btn-cancelar">Cancelar</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

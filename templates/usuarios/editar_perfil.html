@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Editar Meu Perfil | NewStyle{% endblock %}
+
+{% block messages %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .usuario-form-card label {
+        font-weight: 600;
+        color: #1d2434;
+    }
+    .usuario-btn-cancelar {
+        display: inline-block;
+        padding: 14px 28px;
+        font-family: "Oswald", sans-serif;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background-color: #ffffff;
+        color: #1d2434 !important;
+        border: 1px solid #1d2434;
+        border-radius: 3px;
+        transition: all 0.2s ease;
+    }
+    .usuario-btn-cancelar:hover {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+    .usuario-foto-preview {
+        width: 110px;
+        height: 110px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 2px solid #d19f68;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Editar Meu Perfil</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="contact-section section-padding30">
+    <div class="container">
+        {% if messages %}
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-8">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Fechar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="section-tittle text-center mb-40">
+                    <span>Área do Cliente</span>
+                    <h2>Atualize seus dados pessoais e visagismo</h2>
+                </div>
+
+                <form class="form-contact usuario-form-card p-4 p-md-5 border bg-light rounded" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Corrija os erros abaixo antes de continuar:</strong>
+                        {% if form.non_field_errors %}
+                        <ul class="mb-0 mt-2 pl-3">
+                            {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="form-group mb-3">
+                        <label for="{{ form.nome.id_for_label }}">{{ form.nome.label }} *</label>
+                        {{ form.nome }}
+                        {% for error in form.nome.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
+                            {{ form.email }}
+                            {% for error in form.email.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.telefone.id_for_label }}">{{ form.telefone.label }}</label>
+                            {{ form.telefone }}
+                            {% for error in form.telefone.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.data_nascimento.id_for_label }}">{{ form.data_nascimento.label }}</label>
+                            {{ form.data_nascimento }}
+                            {% for error in form.data_nascimento.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.formato_rosto.id_for_label }}">{{ form.formato_rosto.label }}</label>
+                            {{ form.formato_rosto }}
+                            {% for error in form.formato_rosto.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label for="{{ form.foto.id_for_label }}">{{ form.foto.label }}</label>
+                        <div class="mb-2">
+                            {% if cliente and cliente.foto %}
+                                <p class="small text-muted mb-1">Foto atual:</p>
+                                <img src="{{ cliente.foto.url }}" alt="{{ user.nome|default:user.username }}" class="usuario-foto-preview">
+                            {% else %}
+                                <p class="small text-muted mb-1">Sem foto personalizada (usando avatar padrão):</p>
+                                <img src="{% static 'img/gallery/team1.png' %}" alt="{{ user.nome|default:user.username }}" class="usuario-foto-preview">
+                            {% endif %}
+                        </div>
+                        {{ form.foto }}
+                        {% for error in form.foto.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 12px;">
+                        <button type="submit" class="btn">Salvar Alterações</button>
+                        <a href="{% url 'perfil' %}" class="usuario-btn-cancelar">Voltar ao Perfil</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ usuario_alvo.nome|default:usuario_alvo.username }} | Usuários | NewStyle{% endblock %}
+
+{% block messages %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detalhe-avatar-wrapper {
+        background-color: #1d2434;
+        border-radius: 6px;
+        padding: 28px;
+        text-align: center;
+    }
+    .detalhe-avatar-wrapper img {
+        width: 160px;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 3px solid #d19f68;
+    }
+    .detalhe-metrica {
+        background: #ffffff;
+        border: 1px solid #e2e6ea;
+        border-radius: 6px;
+        padding: 16px;
+        text-align: center;
+        height: 100%;
+    }
+    .detalhe-metrica span {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #6c757d;
+        margin-bottom: 4px;
+    }
+    .detalhe-metrica strong {
+        font-family: "Oswald", sans-serif;
+        font-size: 20px;
+        color: #1d2434;
+    }
+    .usuario-btn-acao {
+        display: inline-block;
+        padding: 12px 24px;
+        font-family: "Oswald", sans-serif;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        border-radius: 3px;
+        transition: all 0.2s ease;
+    }
+    .usuario-btn-voltar {
+        background-color: #ffffff;
+        color: #1d2434 !important;
+        border: 1px solid #1d2434;
+    }
+    .usuario-btn-voltar:hover {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+    .usuario-btn-editar {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+    .usuario-btn-editar:hover {
+        background-color: #d19f68;
+        color: #000000 !important;
+    }
+    .usuario-btn-excluir {
+        background-color: #c82333;
+        color: #ffffff !important;
+    }
+    .usuario-btn-excluir:hover {
+        background-color: #a71d2a;
+        color: #ffffff !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>{{ usuario_alvo.nome|default:usuario_alvo.username }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="service-area section-padding30">
+    <div class="container">
+        {% if messages %}
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Fechar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="bg-light border rounded p-4 p-md-5 mb-5">
+                    <div class="row align-items-center">
+                        <div class="col-lg-4 mb-4 mb-lg-0">
+                            <div class="detalhe-avatar-wrapper">
+                                {% if cliente and cliente.foto %}
+                                    <img src="{{ cliente.foto.url }}" alt="{{ usuario_alvo.nome|default:usuario_alvo.username }}">
+                                {% else %}
+                                    <img src="{% static 'img/gallery/team1.png' %}" alt="{{ usuario_alvo.nome|default:usuario_alvo.username }}">
+                                {% endif %}
+                                <div class="mt-3 text-white">
+                                    <div class="small text-uppercase" style="color:#d19f68;">@{{ usuario_alvo.username }}</div>
+                                    <div class="mt-2">
+                                        <span class="badge badge-warning text-dark px-2 py-1 text-uppercase">{{ usuario_alvo.get_perfil_display }}</span>
+                                        {% if usuario_alvo.is_active %}
+                                            <span class="badge badge-success px-2 py-1 text-uppercase">Ativo</span>
+                                        {% else %}
+                                            <span class="badge badge-secondary px-2 py-1 text-uppercase">Inativo</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-8">
+                            <span class="text-uppercase font-weight-bold" style="color:#d19f68;letter-spacing:1px;">Ficha do Usuário / Cliente</span>
+                            <h2 class="mb-3">{{ usuario_alvo.nome|default:usuario_alvo.username }}</h2>
+
+                            <p class="mb-1"><strong>E-mail:</strong> {{ usuario_alvo.email|default:"Não informado" }}</p>
+                            <p class="mb-1"><strong>Telefone:</strong> {{ usuario_alvo.telefone|default:"Não informado" }}</p>
+                            <p class="mb-1"><strong>Cadastro em:</strong> {{ usuario_alvo.date_joined|date:"d/m/Y H:i" }}</p>
+                            {% if cliente %}
+                                <p class="mb-3"><strong>Data de nascimento:</strong> {{ cliente.data_nascimento|date:"d/m/Y"|default:"Não informada" }}</p>
+
+                                <div class="row mb-4">
+                                    <div class="col-sm-4 mb-3 mb-sm-0">
+                                        <div class="detalhe-metrica">
+                                            <span>Saldo XP</span>
+                                            <strong>{{ cliente.saldo_xp }} XP</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 mb-3 mb-sm-0">
+                                        <div class="detalhe-metrica">
+                                            <span>Nível</span>
+                                            <strong>{{ cliente.get_nivel_display }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="detalhe-metrica">
+                                            <span>Formato de Rosto</span>
+                                            <strong>{{ cliente.get_formato_rosto_display|default:"Não definido" }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <p class="text-muted mt-2 mb-4">Esta conta não possui perfil de cliente vinculado.</p>
+                            {% endif %}
+
+                            <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                                <a href="{% url 'editar_usuario' usuario_alvo.pk %}" class="usuario-btn-acao usuario-btn-editar">Editar Usuário</a>
+                                {% if usuario_alvo.pk != request.user.pk %}
+                                    <a href="{% url 'excluir_usuario' usuario_alvo.pk %}" class="usuario-btn-acao usuario-btn-excluir">Excluir Usuário</a>
+                                {% endif %}
+                                <a href="{% url 'lista_usuarios' %}" class="usuario-btn-acao usuario-btn-voltar">Voltar à Lista</a>
+                                <a href="{% url 'painel_admin' %}" class="usuario-btn-acao usuario-btn-voltar">Painel Admin</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if cliente %}
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="bg-light border rounded p-4 h-100">
+                            <h4 class="mb-3">Agendamentos Recentes</h4>
+                            <ul class="list-group">
+                                {% for agendamento in agendamentos %}
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <strong>#{{ agendamento.id_agendamento }} — {{ agendamento.data_hora_inicio|date:"d/m/Y H:i" }}</strong>
+                                        <span class="badge badge-secondary">{{ agendamento.get_status_display }}</span>
+                                    </div>
+                                    <div class="small text-muted mt-1">
+                                        Barbeiro: {{ agendamento.barbeiro.usuario.nome }} • R$ {{ agendamento.valor_total }} (+{{ agendamento.xp_gerado }} XP)
+                                    </div>
+                                </li>
+                                {% empty %}
+                                <li class="list-group-item">Nenhum agendamento registrado.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 mb-4">
+                        <div class="bg-light border rounded p-4 h-100">
+                            <h4 class="mb-3">Resgates &amp; Movimentações de XP</h4>
+                            <ul class="list-group mb-3">
+                                {% for resgate in resgates %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>{{ resgate.recompensa.nome }} (<code>{{ resgate.codigo_voucher|default:"-" }}</code>)</span>
+                                    <span class="badge badge-info">{{ resgate.get_status_display }}</span>
+                                </li>
+                                {% empty %}
+                                <li class="list-group-item">Nenhum resgate realizado.</li>
+                                {% endfor %}
+                            </ul>
+                            <h5 class="mb-2">Extrato de XP</h5>
+                            <ul class="list-group">
+                                {% for mov in movimentacoes %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>{{ mov.get_tipo_display }} — {{ mov.criado_em|date:"d/m/Y H:i" }}</span>
+                                    <strong>{% if mov.pontos > 0 %}+{% endif %}{{ mov.pontos }} XP</strong>
+                                </li>
+                                {% empty %}
+                                <li class="list-group-item">Nenhuma movimentação de XP registrada.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

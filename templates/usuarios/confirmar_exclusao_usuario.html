@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Excluir Usuário | NewStyle{% endblock %}
+
+{% block extra_css %}
+<style>
+    .usuario-btn-excluir {
+        display: inline-block;
+        padding: 15px 32px;
+        font-family: "Oswald", sans-serif;
+        font-size: 15px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background-color: #c82333;
+        color: #ffffff !important;
+        border: 0;
+        border-radius: 3px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+    .usuario-btn-excluir:hover {
+        background-color: #a71d2a;
+    }
+    .usuario-btn-cancelar {
+        display: inline-block;
+        padding: 14px 28px;
+        font-family: "Oswald", sans-serif;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background-color: #ffffff;
+        color: #1d2434 !important;
+        border: 1px solid #1d2434;
+        border-radius: 3px;
+        transition: all 0.2s ease;
+    }
+    .usuario-btn-cancelar:hover {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Excluir Usuário</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="contact-section section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="section-tittle text-center mb-40">
+                    <span>Confirmar Exclusão</span>
+                    <h2>Deseja realmente excluir este usuário?</h2>
+                </div>
+
+                <div class="p-4 p-md-5 border bg-light rounded">
+                    {% if usuario_alvo.pk == request.user.pk %}
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Operação bloqueada:</strong> você não pode excluir sua própria conta enquanto estiver logado.
+                    </div>
+                    <div class="text-center">
+                        <a href="{% url 'detalhe_usuario' usuario_alvo.pk %}" class="usuario-btn-cancelar">Voltar</a>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Atenção:</strong> o usuário <strong>"{{ usuario_alvo.nome|default:usuario_alvo.username }}"</strong> será
+                        excluído permanentemente do sistema, incluindo seu perfil de cliente e registros vinculados. Esta ação não poderá ser desfeita.
+                    </div>
+
+                    <div class="bg-white border rounded p-3 mb-4">
+                        <h4 class="mb-2">{{ usuario_alvo.nome|default:usuario_alvo.username }}</h4>
+                        <p class="mb-1"><strong>Username:</strong> @{{ usuario_alvo.username }}</p>
+                        <p class="mb-1"><strong>E-mail:</strong> {{ usuario_alvo.email|default:"Não informado" }}</p>
+                        <p class="mb-0">
+                            <strong>Perfil:</strong> {{ usuario_alvo.get_perfil_display }}
+                            {% if usuario_alvo.cliente %}
+                                • <strong>Saldo XP:</strong> {{ usuario_alvo.cliente.saldo_xp }} XP
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 12px;">
+                            <button type="submit" class="usuario-btn-excluir">Confirmar Exclusão</button>
+                            <a href="{% url 'detalhe_usuario' usuario_alvo.pk %}" class="usuario-btn-cancelar">Cancelar</a>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
