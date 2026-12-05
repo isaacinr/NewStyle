@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Excluir Agendamento | NewStyle{% endblock %}
+
+{% block content %}
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="hero-cap hero-cap2 pt-70 text-center">
+                <h2>Excluir Agendamento</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="p-4 border bg-light text-center">
+                    <p>
+                        Tem certeza de que deseja excluir o agendamento
+                        <strong>#{{ agendamento.pk }}</strong> de
+                        {{ agendamento.data_hora_inicio|date:"d/m/Y H:i" }}?
+                    </p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn">Confirmar Exclusão</button>
+                        <a href="{% url 'meus_agendamentos' %}" class="btn ml-2">Voltar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

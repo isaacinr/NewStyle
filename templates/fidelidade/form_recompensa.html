@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }} | NewStyle{% endblock %}
+
+{% block content %}
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="hero-cap hero-cap2 pt-70 text-center">
+                <h2>{{ titulo }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="contact-section section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <form method="post" enctype="multipart/form-data" class="p-4 border bg-light">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+                    {% for field in form %}
+                    {% if field.name == 'ativo' %}
+                    <div class="form-group form-check mb-3">
+                        {{ field }}
+                        <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    </div>
+                    {% else %}
+                    <div class="form-group mb-3">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                        <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    <button type="submit" class="btn">{{ texto_botao }}</button>
+                    {% if recompensa %}
+                    <a href="{% url 'detalhe_recompensa' recompensa.pk %}" class="btn ml-2">Cancelar</a>
+                    {% else %}
+                    <a href="{% url 'lista_recompensas_admin' %}" class="btn ml-2">Cancelar</a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
