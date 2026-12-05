@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Agendamento #{{ agendamento.pk }} | NewStyle{% endblock %}
+
+{% block content %}
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="hero-cap hero-cap2 pt-70 text-center">
+                <h2>Agendamento #{{ agendamento.pk }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="p-4 border bg-light">
+                    <p><strong>Cliente:</strong> {{ agendamento.cliente.usuario.nome }}</p>
+                    <p><strong>Barbeiro:</strong> {{ agendamento.barbeiro.usuario.nome }}</p>
+                    <p><strong>Início:</strong> {{ agendamento.data_hora_inicio|date:"d/m/Y H:i" }}</p>
+                    <p><strong>Fim:</strong> {{ agendamento.data_hora_fim|date:"d/m/Y H:i" }}</p>
+                    <p><strong>Status:</strong> {{ agendamento.get_status_display }}</p>
+                    <p><strong>Valor total:</strong> R$ {{ agendamento.valor_total }}</p>
+                    <p><strong>XP:</strong> {{ agendamento.xp_gerado }}{% if agendamento.xp_creditado %} (creditado){% else %} (a creditar após a conclusão){% endif %}</p>
+                    <p><strong>Observação:</strong> {{ agendamento.observacao|default:"Nenhuma" }}</p>
+
+                    <h3 class="mt-4">Serviços</h3>
+                    <div class="table-responsive">
+                        <table class="table table-bordered bg-white">
+                            <thead>
+                                <tr>
+                                    <th>Serviço</th>
+                                    <th>Duração registrada</th>
+                                    <th>Preço cobrado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in agendamento.itemagendamento_set.all %}
+                                <tr>
+                                    <td>{{ item.servico.nome }}</td>
+                                    <td>{{ item.duracao_min }} min</td>
+                                    <td>R$ {{ item.preco_cobrado }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="3">Nenhum serviço associado.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <a href="{% url 'meus_agendamentos' %}" class="btn">Voltar aos Agendamentos</a>
+                    {% if agendamento.status == 'pendente' or agendamento.status == 'confirmado' %}
+                    <a href="{% url 'editar_agendamento' agendamento.pk %}" class="btn ml-2">Editar</a>
+                    {% endif %}
+                    {% if user.is_staff or user.perfil == 'admin' %}
+                        {% if agendamento.status == 'pendente' or agendamento.status == 'confirmado' %}
+                        <form method="post" action="{% url 'concluir_agendamento' agendamento.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn ml-2">Concluir e creditar XP</button>
+                        </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

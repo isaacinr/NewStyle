@@ -5,8 +5,11 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
+from servicos.decorators import admin_required, is_admin_user
+
 from usuarios.models import Cliente
 
+from .forms import RecompensaForm
 from .models import MovimentacaoXP, Recompensa, Resgate
 
 
@@ -25,8 +28,103 @@ def clube_fidelidade(request):
         'recompensas': recompensas,
         'cliente': cliente,
         'resgates': resgates,
+        'is_admin': is_admin_user(request.user),
     }
     return render(request, 'fidelidade/clube_fidelidade.html', context)
+
+
+def detalhe_recompensa(request, pk):
+    """Exibe uma recompensa ativa, ou qualquer recompensa para administradores."""
+    is_admin = is_admin_user(request.user)
+    queryset = Recompensa.objects.all() if is_admin else Recompensa.objects.filter(ativo=True)
+    recompensa = get_object_or_404(queryset, pk=pk)
+    cliente = getattr(request.user, 'cliente', None) if request.user.is_authenticated else None
+    return render(
+        request,
+        'fidelidade/detalhe_recompensa.html',
+        {
+            'recompensa': recompensa,
+            'cliente': cliente,
+            'is_admin': is_admin,
+        },
+    )
+
+
+@admin_required
+def lista_recompensas_admin(request):
+    recompensas = Recompensa.objects.order_by('-ativo', 'nome')
+    return render(
+        request,
+        'fidelidade/lista_recompensas_admin.html',
+        {'recompensas': recompensas},
+    )
+
+
+@admin_required
+def criar_recompensa(request):
+    form = RecompensaForm(
+        request.POST or None,
+        request.FILES or None,
+    )
+    if request.method == 'POST' and form.is_valid():
+        recompensa = form.save()
+        messages.success(request, 'Recompensa cadastrada com sucesso.')
+        return redirect('detalhe_recompensa', pk=recompensa.pk)
+
+    return render(
+        request,
+        'fidelidade/form_recompensa.html',
+        {
+            'form': form,
+            'recompensa': None,
+            'titulo': 'Nova Recompensa',
+            'texto_botao': 'Cadastrar Recompensa',
+        },
+    )
+
+
+@admin_required
+def editar_recompensa(request, pk):
+    recompensa = get_object_or_404(Recompensa, pk=pk)
+    form = RecompensaForm(
+        request.POST or None,
+        request.FILES or None,
+        instance=recompensa,
+    )
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Recompensa atualizada com sucesso.')
+        return redirect('detalhe_recompensa', pk=recompensa.pk)
+
+    return render(
+        request,
+        'fidelidade/form_recompensa.html',
+        {
+            'form': form,
+            'recompensa': recompensa,
+            'titulo': 'Editar Recompensa',
+            'texto_botao': 'Salvar Alterações',
+        },
+    )
+
+
+@admin_required
+def excluir_recompensa(request, pk):
+    """Desativa a recompensa para manter o histórico de resgates existente."""
+    recompensa = get_object_or_404(Recompensa, pk=pk)
+    if request.method == 'POST':
+        recompensa.ativo = False
+        recompensa.save(update_fields=['ativo'])
+        messages.success(
+            request,
+            'Recompensa desativada. O histórico de resgates foi preservado.',
+        )
+        return redirect('lista_recompensas_admin')
+    return render(
+        request,
+        'fidelidade/confirmar_exclusao_recompensa.html',
+        {'recompensa': recompensa},
+    )
 
 
 @login_required
