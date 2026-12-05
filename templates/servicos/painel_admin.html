@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Central do Administrador | NewStyle{% endblock %}
+
+{% block extra_css %}
+<style>
+    .central-stat-card {
+        background: #ffffff;
+        border: 1px solid #e2e6ea;
+        border-top: 3px solid #d19f68;
+        border-radius: 6px;
+        padding: 20px 16px;
+        text-align: center;
+        height: 100%;
+    }
+    .central-stat-card .stat-icon {
+        font-size: 22px;
+        color: #d19f68;
+        margin-bottom: 8px;
+    }
+    .central-stat-card .stat-value {
+        font-family: "Oswald", sans-serif;
+        font-size: 32px;
+        font-weight: 600;
+        color: #1d2434;
+        line-height: 1.1;
+        margin-bottom: 6px;
+    }
+    .central-stat-card .stat-label {
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #5c6475;
+        margin-bottom: 0;
+    }
+    .central-group-title {
+        font-family: "Oswald", sans-serif;
+        color: #1d2434;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-left: 4px solid #d19f68;
+        padding-left: 12px;
+        margin-bottom: 24px;
+    }
+    .central-action-link {
+        display: block;
+        height: 100%;
+        text-decoration: none !important;
+        color: inherit;
+    }
+    .central-action-card {
+        background: #f8f8f8;
+        border: 1px solid #e6e9ef;
+        border-radius: 7px;
+        padding: 36px 24px 30px;
+        text-align: center;
+        height: 100%;
+        transition: all 0.25s ease;
+    }
+    .central-action-link:hover .central-action-card {
+        background: #ffffff;
+        border-color: #d19f68;
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(22, 22, 26, 0.08);
+    }
+    .central-action-icon {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background: #1d2434;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .central-action-link:hover .central-action-icon {
+        background: #d19f68;
+        color: #000000;
+    }
+    .central-action-card h4 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #1d2434;
+        margin-bottom: 10px;
+    }
+    .central-action-card p {
+        font-size: 14px;
+        line-height: 1.5;
+        color: #5c6475;
+        margin-bottom: 0;
+    }
+    .central-django-admin-box {
+        background: #16161a;
+        border-radius: 8px;
+        border: 1px solid rgba(209, 159, 104, 0.45);
+        padding: 32px 28px;
+    }
+    .central-django-admin-box h3 {
+        color: #ffffff;
+        margin-bottom: 8px;
+    }
+    .central-django-admin-box p {
+        color: #d6dbe4;
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Central do Administrador</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="service-area section-padding30">
+    <div class="container">
+        <div class="row d-flex justify-content-center">
+            <div class="col-xl-8 col-lg-9">
+                <div class="section-tittle text-center mb-50">
+                    <span>Painel Administrativo</span>
+                    <h2>Gerencie a operação da NewStyle em um só lugar</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- a) Resumo numérico -->
+        <div class="row mb-5 justify-content-center">
+            <div class="col-6 col-md-4 col-lg mb-3">
+                <div class="central-stat-card">
+                    <div class="stat-icon"><i class="fas fa-cut"></i></div>
+                    <div class="stat-value">{{ total_servicos_ativos }}</div>
+                    <p class="stat-label">Serviços Ativos</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg mb-3">
+                <div class="central-stat-card">
+                    <div class="stat-icon"><i class="fas fa-user-tie"></i></div>
+                    <div class="stat-value">{{ total_barbeiros_ativos }}</div>
+                    <p class="stat-label">Barbeiros Ativos</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg mb-3">
+                <div class="central-stat-card">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-value">{{ total_clientes }}</div>
+                    <p class="stat-label">Clientes</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-6 col-lg mb-3">
+                <div class="central-stat-card">
+                    <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+                    <div class="stat-value">{{ total_agendamentos }}</div>
+                    <p class="stat-label">Agendamentos</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg mb-3">
+                <div class="central-stat-card">
+                    <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                    <div class="stat-value">{{ total_agendamentos_pendentes }}</div>
+                    <p class="stat-label">Pendentes</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- b) Gestão do site -->
+        <div class="mb-5">
+            <h3 class="central-group-title">Gestão do Site</h3>
+            <div class="row">
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <a href="{% url 'lista_servicos' %}" class="central-action-link">
+                        <div class="central-action-card">
+                            <div class="central-action-icon"><i class="fas fa-list-ul"></i></div>
+                            <h4>Gerenciar Serviços</h4>
+                            <p>Visualize, edite ou desative os serviços do catálogo.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <a href="{% url 'criar_servico' %}" class="central-action-link">
+                        <div class="central-action-card">
+                            <div class="central-action-icon"><i class="fas fa-plus-circle"></i></div>
+                            <h4>Novo Serviço</h4>
+                            <p>Cadastre um novo corte, barba ou combo com XP.</p>
+                        </div>
+                    </a>
+                </div>
+                <div id="barbeiros" class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <a href="{% url 'lista_barbeiros' %}" class="central-action-link">
+                        <div class="central-action-card">
+                            <div class="central-action-icon"><i class="fas fa-user-friends"></i></div>
+                            <h4>Equipe de Barbeiros</h4>
+                            <p>Confira os profissionais ativos e suas especialidades.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <a href="{% url 'home' %}" class="central-action-link">
+                        <div class="central-action-card">
+                            <div class="central-action-icon"><i class="fas fa-home"></i></div>
+                            <h4>Ver o site</h4>
+                            <p>Volte à página inicial exibida para os clientes.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {# c) Atalhos do Django Admin e d) Botão Abrir Django Admin #}
+        {% if user.is_staff %}
+        <div class="mb-5">
+            <h3 class="central-group-title">Atalhos do Django Admin</h3>
+            <div class="row">
+                <div class="col-xl-4 col-lg-4 col-md-6 mb-4">
+                    <a href="{% url 'admin:agendamentos_agendamento_changelist' %}" class="central-action-link">
+                        <div class="central-action-card">
+                            <div class="central-action-icon"><i class="fas fa-calendar-check"></i></div>
+                            <h4>Agendamentos</h4>
+                            <p>Acompanhe horários marcados, status e itens agendados.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-4 col-lg-4 col-md-6 mb-4">
+                    <a href="{% url 'admin:usuarios_cliente_changelist' %}" class="central-action-link">
+                        <div class="central-action-card">
+                            <div class="central-action-icon"><i class="fas fa-id-badge"></i></div>
+                            <h4>Clientes</h4>
+                            <p>Consulte perfis de clientes, níveis e saldo de XP.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-4 col-lg-4 col-md-6 mb-4">
+                    <a href="{% url 'admin:usuarios_usuario_changelist' %}" class="central-action-link">
+                        <div class="central-action-card">
+                            <div class="central-action-icon"><i class="fas fa-user-shield"></i></div>
+                            <h4>Usuários</h4>
+                            <p>Administre contas, permissões, perfis e acessos.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 mb-4">
+                    <a href="{% url 'admin:fidelidade_recompensa_changelist' %}" class="central-action-link">
+                        <div class="central-action-card">
+                            <div class="central-action-icon"><i class="fas fa-gift"></i></div>
+                            <h4>Recompensas</h4>
+                            <p>Gerencie prêmios ativos e custos em pontos XP.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 mb-4">
+                    <a href="{% url 'admin:fidelidade_resgate_changelist' %}" class="central-action-link">
+                        <div class="central-action-card">
+                            <div class="central-action-icon"><i class="fas fa-ticket-alt"></i></div>
+                            <h4>Resgates</h4>
+                            <p>Valide vouchers e acompanhe resgates do clube.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="central-django-admin-box d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+            <div class="mb-3 mb-md-0 pr-md-4">
+                <h3>Django Admin Completo</h3>
+                <p>Acesse todas as tabelas, filtros avançados e histórico administrativo da NewStyle.</p>
+            </div>
+            <div>
+                <a href="{% url 'admin:index' %}" class="btn" target="_blank" rel="noopener">Abrir Django Admin</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info mb-0" role="alert">
+            <strong>Acesso parcial:</strong> sua conta possui perfil administrativo no site, mas não tem permissão de equipe (<code>is_staff</code>) para acessar o Django Admin (<code>/admin/</code>). Solicite a um superusuário a ativação caso precise dos atalhos administrativos avançados.
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
