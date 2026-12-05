@@ -29,6 +29,7 @@
     {% endblock %}
     {% block userlinks %}
         <a href="{% url 'home' %}">Voltar ao site</a> /
+        <a href="{% url 'painel_admin' %}">Voltar à central</a> /
         {% if user.has_usable_password %}
             <a href="{% url 'admin:password_change' %}">{% translate 'Change password' %}</a> /
         {% endif %}

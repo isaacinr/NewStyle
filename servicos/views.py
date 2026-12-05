@@ -3,6 +3,8 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
+from agendamentos.models import Agendamento
+from usuarios.models import Cliente
 from .decorators import admin_required, is_admin_user
 from .forms import ServicoForm
 from .models import Barbeiro, Servico
@@ -128,3 +130,18 @@ def lista_barbeiros(request):
         .order_by('id_barbeiro')
     )
     return render(request, 'servicos/lista_barbeiros.html', {'barbeiros': barbeiros})
+
+
+@admin_required
+def painel_admin(request):
+    """Renderiza a Central do Administrador com resumo numérico e atalhos."""
+    context = {
+        'total_servicos_ativos': Servico.objects.filter(ativo=True).count(),
+        'total_barbeiros_ativos': Barbeiro.objects.filter(ativo=True).count(),
+        'total_clientes': Cliente.objects.count(),
+        'total_agendamentos': Agendamento.objects.count(),
+        'total_agendamentos_pendentes': Agendamento.objects.filter(
+            status='pendente'
+        ).count(),
+    }
+    return render(request, 'servicos/painel_admin.html', context)
