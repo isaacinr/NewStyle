@@ -80,7 +80,7 @@
                                             </li>
                                             {% if user.is_authenticated %}
                                                 {% if user.is_staff or user.perfil == 'admin' %}
-                                                    <li class="d-lg-none"><a href="{% url 'admin:index' %}">Painel Admin</a></li>
+                                                    <li class="d-lg-none{% if request.resolver_match.url_name == 'painel_admin' %} active{% endif %}"><a href="{% url 'painel_admin' %}">Painel Admin</a></li>
                                                 {% endif %}
                                                 <li class="d-lg-none"><a href="{% url 'perfil' %}">Meu Perfil</a></li>
                                                 <li class="d-lg-none"><a href="{% url 'logout' %}">Sair</a></li>
@@ -94,7 +94,7 @@
                                 <div class="header-right-btn f-right d-none d-lg-flex align-items-center ml-30">
                                     {% if user.is_authenticated %}
                                         {% if user.is_staff or user.perfil == 'admin' %}
-                                            <a href="{% url 'admin:index' %}" class="btn header-btn">Painel Admin</a>
+                                            <a href="{% url 'painel_admin' %}" class="btn header-btn{% if request.resolver_match.url_name == 'painel_admin' %} active{% endif %}"{% if request.resolver_match.url_name == 'painel_admin' %} aria-current="page" style="outline: 2px solid #ffffff;"{% endif %}>Painel Admin</a>
                                             <a href="{% url 'perfil' %}" class="btn header-btn ml-2">Meu Perfil</a>
                                         {% else %}
                                             <a href="{% url 'perfil' %}" class="btn header-btn">Meu Perfil</a>

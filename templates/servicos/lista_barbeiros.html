@@ -37,21 +37,21 @@
                 <div class="single-team mb-80 text-center">
                     <div class="team-img">
                         {% if barbeiro.foto %}
-                            <img src="{{ barbeiro.foto.url }}" alt="{{ barbeiro.usuario.nome }}">
+                        <img src="{{ barbeiro.foto.url }}" alt="{{ barbeiro.usuario.nome }}">
                         {% elif forloop.counter|divisibleby:3 %}
-                            <img src="{% static 'img/gallery/team3.png' %}" alt="{{ barbeiro.usuario.nome }}">
+                        <img src="{% static 'img/gallery/team3.png' %}" alt="{{ barbeiro.usuario.nome }}">
                         {% elif forloop.counter|divisibleby:2 %}
-                            <img src="{% static 'img/gallery/team2.png' %}" alt="{{ barbeiro.usuario.nome }}">
+                        <img src="{% static 'img/gallery/team2.png' %}" alt="{{ barbeiro.usuario.nome }}">
                         {% else %}
-                            <img src="{% static 'img/gallery/team1.png' %}" alt="{{ barbeiro.usuario.nome }}">
+                        <img src="{% static 'img/gallery/team1.png' %}" alt="{{ barbeiro.usuario.nome }}">
                         {% endif %}
                     </div>
                     <div class="team-caption">
                         <span>
                             {% for esp in barbeiro.especialidades.all %}
-                                {{ esp.nome }}{% if not forloop.last %} • {% endif %}
+                            {{ esp.nome }}{% if not forloop.last %} • {% endif %}
                             {% empty %}
-                                Barbeiro Profissional
+                            Barbeiro Profissional
                             {% endfor %}
                         </span>
                         <h3><a href="{% url 'criar_agendamento' %}">{{ barbeiro.usuario.nome }}</a></h3>
