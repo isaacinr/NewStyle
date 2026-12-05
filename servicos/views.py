@@ -1,12 +1,14 @@
 """Views baseadas em função (FBVs) para o catálogo de serviços e barbeiros."""
 
 from django.contrib import messages
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from agendamentos.models import Agendamento
 from usuarios.models import Cliente
 from .decorators import admin_required, is_admin_user
-from .forms import ServicoForm
+from .forms import BarbeiroCreateForm, BarbeiroEditForm, ServicoForm
 from .models import Barbeiro, Servico
 
 
@@ -122,19 +124,131 @@ def excluir_servico(request, pk):
 
 
 def lista_barbeiros(request):
-    """Renderiza a página da equipe de barbeiros."""
+    """Renderiza a página pública (somente leitura) da equipe de barbeiros ativos."""
     barbeiros = (
         Barbeiro.objects.filter(ativo=True)
         .select_related('usuario')
         .prefetch_related('especialidades')
-        .order_by('id_barbeiro')
+        .order_by('usuario__nome')
     )
     return render(request, 'servicos/lista_barbeiros.html', {'barbeiros': barbeiros})
 
 
+def detalhe_barbeiro(request, pk):
+    """Renderiza o perfil público de um barbeiro.
+
+    Barbeiros inativos só são visíveis para administradores; demais usuários
+    recebem 404.
+    """
+    is_admin = is_admin_user(request.user)
+    base_qs = (
+        Barbeiro.objects.select_related('usuario')
+        .prefetch_related('especialidades', 'disponibilidades')
+    )
+    if is_admin:
+        barbeiro = get_object_or_404(base_qs, pk=pk)
+    else:
+        barbeiro = get_object_or_404(base_qs, pk=pk, ativo=True)
+
+    context = {
+        'barbeiro': barbeiro,
+        'is_admin': is_admin,
+    }
+    return render(request, 'servicos/detalhe_barbeiro.html', context)
+
+
+@admin_required
+def criar_barbeiro(request):
+    """Cadastra um novo barbeiro (e seu usuário) na equipe."""
+    if request.method == 'POST':
+        form = BarbeiroCreateForm(request.POST, request.FILES)
+        if form.is_valid():
+            barbeiro = form.save()
+            messages.success(
+                request,
+                f'Barbeiro "{barbeiro.usuario.nome}" cadastrado com sucesso.',
+            )
+            return redirect(f"{reverse('painel_admin')}#barbeiros")
+    else:
+        form = BarbeiroCreateForm()
+
+    context = {
+        'form': form,
+        'barbeiro': None,
+        'titulo': 'Novo Barbeiro',
+        'subtitulo': 'Cadastrar novo profissional na equipe',
+        'texto_botao': 'Salvar Barbeiro',
+    }
+    return render(request, 'servicos/form_barbeiro.html', context)
+
+
+@admin_required
+def editar_barbeiro(request, pk):
+    """Edita os dados de um barbeiro existente (sem alteração de senha)."""
+    barbeiro = get_object_or_404(
+        Barbeiro.objects.select_related('usuario').prefetch_related('especialidades'),
+        pk=pk,
+    )
+
+    if request.method == 'POST':
+        form = BarbeiroEditForm(request.POST, request.FILES, instance=barbeiro)
+        if form.is_valid():
+            barbeiro = form.save()
+            messages.success(
+                request,
+                f'Barbeiro "{barbeiro.usuario.nome}" atualizado com sucesso.',
+            )
+            return redirect(f"{reverse('painel_admin')}#barbeiros")
+    else:
+        form = BarbeiroEditForm(instance=barbeiro)
+
+    context = {
+        'form': form,
+        'barbeiro': barbeiro,
+        'titulo': 'Editar Barbeiro',
+        'subtitulo': f'Atualizar dados de "{barbeiro.usuario.nome}"',
+        'texto_botao': 'Salvar Alterações',
+    }
+    return render(request, 'servicos/form_barbeiro.html', context)
+
+
+@admin_required
+def excluir_barbeiro(request, pk):
+    """Desativa (soft delete) um barbeiro e bloqueia o acesso do usuário vinculado."""
+    barbeiro = get_object_or_404(
+        Barbeiro.objects.select_related('usuario').prefetch_related('especialidades'),
+        pk=pk,
+    )
+
+    if request.method == 'POST':
+        with transaction.atomic():
+            barbeiro.ativo = False
+            barbeiro.save(update_fields=['ativo'])
+            barbeiro.usuario.is_active = False
+            barbeiro.usuario.save(update_fields=['is_active'])
+
+        messages.success(
+            request,
+            f'Barbeiro "{barbeiro.usuario.nome}" desativado com sucesso.',
+        )
+        return redirect(f"{reverse('painel_admin')}#barbeiros")
+
+    return render(
+        request,
+        'servicos/confirmar_exclusao_barbeiro.html',
+        {'barbeiro': barbeiro},
+    )
+
+
 @admin_required
 def painel_admin(request):
-    """Renderiza a Central do Administrador com resumo numérico e atalhos."""
+    """Renderiza a Central do Administrador com resumo numérico, atalhos e gestão de barbeiros."""
+    barbeiros = (
+        Barbeiro.objects.all()
+        .select_related('usuario')
+        .prefetch_related('especialidades')
+        .order_by('usuario__nome')
+    )
     context = {
         'total_servicos_ativos': Servico.objects.filter(ativo=True).count(),
         'total_barbeiros_ativos': Barbeiro.objects.filter(ativo=True).count(),
@@ -143,5 +257,6 @@ def painel_admin(request):
         'total_agendamentos_pendentes': Agendamento.objects.filter(
             status='pendente'
         ).count(),
+        'barbeiros': barbeiros,
     }
     return render(request, 'servicos/painel_admin.html', context)
