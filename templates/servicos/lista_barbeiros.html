@@ -3,6 +3,152 @@
 
 {% block title %}Barbeiros | NewStyle{% endblock %}
 
+{% block extra_css %}
+<style>
+    /*
+     * Corrige o layout da página pública de barbeiros sem alterar static/css/style.css.
+     * No CSS global do tema, .team-caption usa position: absolute + bottom: -71px + height: 155px,
+     * o que faz a bio vazar e sobrepor os cards seguintes e o botão "Agendar Horário".
+     */
+    .barbeiros-pagina .section-tittle {
+        margin-bottom: 56px !important;
+    }
+    .barbeiros-pagina .barbeiro-col {
+        margin-bottom: 32px;
+    }
+    .barbeiros-pagina .single-team {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        margin-bottom: 0 !important;
+        background-color: #16161a;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 6px 20px rgba(22, 22, 26, 0.08);
+    }
+    .barbeiros-pagina .single-team .team-img {
+        width: 100%;
+        height: 320px;
+        overflow: hidden;
+        flex-shrink: 0;
+        background-color: #1d2434;
+    }
+    .barbeiros-pagina .single-team .team-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+        display: block;
+    }
+    .barbeiros-pagina .single-team .team-img a {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+    .barbeiros-pagina .barbeiro-avatar-padrao {
+        width: 100%;
+        height: 100%;
+        background-color: #1d2434;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .barbeiros-pagina .barbeiro-avatar-padrao span {
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        background-color: #16161a;
+        border: 3px solid #d19f68;
+        color: #d19f68;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Oswald", sans-serif;
+        font-size: 46px;
+        font-weight: 600;
+    }
+    .barbeiros-pagina .single-team .team-caption {
+        position: static !important;
+        bottom: auto !important;
+        left: auto !important;
+        right: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        background-image: none !important;
+        background-color: #16161a;
+        border-top: 3px solid #d19f68;
+        padding: 26px 24px 28px !important;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+    .barbeiros-pagina .single-team .team-caption::before {
+        display: none !important;
+    }
+    .barbeiros-pagina .single-team .team-caption span {
+        color: #d19f68;
+        font-size: 13px;
+        letter-spacing: 0.8px;
+        line-height: 1.5;
+        margin-bottom: 10px;
+    }
+    .barbeiros-pagina .single-team .team-caption h3 {
+        margin-bottom: 12px;
+    }
+    .barbeiros-pagina .single-team .team-caption h3 a {
+        color: #ffffff;
+        font-size: 20px;
+        line-height: 1.3;
+        margin-bottom: 0;
+        transition: color 0.25s ease;
+    }
+    .barbeiros-pagina .single-team:hover .team-caption h3 a,
+    .barbeiros-pagina .single-team .team-caption h3 a:hover {
+        color: #d19f68;
+    }
+    .barbeiros-pagina .single-team .team-caption .barbeiro-bio {
+        color: #d6dbe4;
+        font-size: 14px;
+        line-height: 1.65;
+        margin: 0;
+        padding: 0 4px;
+    }
+    .barbeiros-pagina .barbeiros-cta {
+        margin-top: 24px;
+        padding-top: 8px;
+    }
+
+    @media (max-width: 991px) {
+        .barbeiros-pagina .section-tittle {
+            margin-bottom: 42px !important;
+        }
+        .barbeiros-pagina .single-team .team-img {
+            height: 300px;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .barbeiros-pagina .section-tittle {
+            margin-bottom: 32px !important;
+        }
+        .barbeiros-pagina .barbeiro-col {
+            margin-bottom: 24px;
+        }
+        .barbeiros-pagina .single-team .team-img {
+            height: 270px;
+        }
+        .barbeiros-pagina .single-team .team-caption {
+            padding: 22px 20px 24px !important;
+        }
+        .barbeiros-pagina .barbeiros-cta {
+            margin-top: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <!--? Hero Start -->
 <div class="slider-area2">
@@ -21,11 +167,11 @@
 <!-- Hero End -->
 
 <!--? Team Start -->
-<div class="team-area section-padding30">
+<div class="team-area section-padding30 barbeiros-pagina">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-xl-8 col-lg-8 col-md-11 col-sm-11">
-                <div class="section-tittle text-center mb-100">
+                <div class="section-tittle text-center">
                     <span>Profissionais Especialistas</span>
                     <h2>Escolha o barbeiro ideal para o seu estilo</h2>
                 </div>
@@ -33,30 +179,30 @@
         </div>
         <div class="row">
             {% for barbeiro in barbeiros %}
-            <div class="col-xl-4 col-lg-4 col-md-6">
-                <div class="single-team mb-80 text-center">
+            <div class="col-xl-4 col-lg-4 col-md-6 d-flex barbeiro-col">
+                <div class="single-team text-center">
                     <div class="team-img">
-                        {% if barbeiro.foto %}
-                        <img src="{{ barbeiro.foto.url }}" alt="{{ barbeiro.usuario.nome }}">
-                        {% elif forloop.counter|divisibleby:3 %}
-                        <img src="{% static 'img/gallery/team3.png' %}" alt="{{ barbeiro.usuario.nome }}">
-                        {% elif forloop.counter|divisibleby:2 %}
-                        <img src="{% static 'img/gallery/team2.png' %}" alt="{{ barbeiro.usuario.nome }}">
-                        {% else %}
-                        <img src="{% static 'img/gallery/team1.png' %}" alt="{{ barbeiro.usuario.nome }}">
-                        {% endif %}
+                        <a href="{% url 'detalhe_barbeiro' barbeiro.pk %}">
+                            {% if barbeiro.foto %}
+                                <img src="{{ barbeiro.foto.url }}" alt="{{ barbeiro.usuario.nome }}">
+                            {% else %}
+                                <div class="barbeiro-avatar-padrao" role="img" aria-label="{{ barbeiro.usuario.nome }}">
+                                    <span>{{ barbeiro.usuario.nome|slice:":1"|upper }}</span>
+                                </div>
+                            {% endif %}
+                        </a>
                     </div>
                     <div class="team-caption">
                         <span>
                             {% for esp in barbeiro.especialidades.all %}
-                            {{ esp.nome }}{% if not forloop.last %} • {% endif %}
+                                {{ esp.nome }}{% if not forloop.last %} • {% endif %}
                             {% empty %}
-                            Barbeiro Profissional
+                                Barbeiro Profissional
                             {% endfor %}
                         </span>
-                        <h3><a href="{% url 'criar_agendamento' %}">{{ barbeiro.usuario.nome }}</a></h3>
+                        <h3><a href="{% url 'detalhe_barbeiro' barbeiro.pk %}">{{ barbeiro.usuario.nome }}</a></h3>
                         {% if barbeiro.bio %}
-                        <p class="mt-2 px-3">{{ barbeiro.bio }}</p>
+                        <p class="barbeiro-bio">{{ barbeiro.bio }}</p>
                         {% endif %}
                     </div>
                 </div>
@@ -68,9 +214,11 @@
             </div>
             {% endfor %}
         </div>
-        <div class="text-center mt-2">
+        {% if barbeiros %}
+        <div class="text-center barbeiros-cta">
             <a href="{% url 'criar_agendamento' %}" class="btn">Agendar Horário</a>
         </div>
+        {% endif %}
     </div>
 </div>
 <!-- Team End -->

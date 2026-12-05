@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Desativar Barbeiro | NewStyle{% endblock %}
+
+{% block extra_css %}
+<style>
+    .barbeiro-btn-desativar {
+        display: inline-block;
+        padding: 15px 32px;
+        font-family: "Oswald", sans-serif;
+        font-size: 15px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background-color: #c82333;
+        color: #ffffff !important;
+        border: 0;
+        border-radius: 3px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+    .barbeiro-btn-desativar:hover {
+        background-color: #a71d2a;
+    }
+    .barbeiro-btn-cancelar {
+        display: inline-block;
+        padding: 14px 28px;
+        font-family: "Oswald", sans-serif;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background-color: #ffffff;
+        color: #1d2434 !important;
+        border: 1px solid #1d2434;
+        border-radius: 3px;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+    }
+    .barbeiro-btn-cancelar:hover {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Desativar Barbeiro</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="contact-section section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="section-tittle text-center mb-40">
+                    <span>Confirmar Desativação</span>
+                    <h2>Deseja realmente desativar este barbeiro?</h2>
+                </div>
+
+                <div class="p-4 p-md-5 border bg-light rounded">
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Atenção:</strong> o barbeiro <strong>"{{ barbeiro.usuario.nome }}"</strong> será
+                        <strong>desativado</strong>, deixará de aparecer na página pública e o acesso do usuário
+                        vinculado será bloqueado. O registro não será apagado do banco de dados para preservar o
+                        histórico de agendamentos.
+                    </div>
+
+                    <div class="bg-white border rounded p-3 mb-4">
+                        <h4 class="mb-2">{{ barbeiro.usuario.nome }}</h4>
+                        <p class="mb-1"><strong>Username:</strong> {{ barbeiro.usuario.username }}</p>
+                        <p class="mb-1"><strong>E-mail:</strong> {{ barbeiro.usuario.email|default:"—" }}</p>
+                        <p class="mb-0">
+                            <strong>Especialidades:</strong>
+                            {% for esp in barbeiro.especialidades.all %}
+                                {{ esp.nome }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                Nenhuma informada
+                            {% endfor %}
+                        </p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 12px;">
+                            <button type="submit" class="barbeiro-btn-desativar">Confirmar Desativação</button>
+                            <a href="{% url 'painel_admin' %}#barbeiros" class="barbeiro-btn-cancelar">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

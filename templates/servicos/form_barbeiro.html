@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ titulo }} | NewStyle{% endblock %}
+
+{% block extra_css %}
+<style>
+    .barbeiro-form-card label {
+        font-weight: 600;
+        color: #1d2434;
+    }
+    .barbeiro-btn-cancelar {
+        display: inline-block;
+        padding: 14px 28px;
+        font-family: "Oswald", sans-serif;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background-color: #ffffff;
+        color: #1d2434 !important;
+        border: 1px solid #1d2434;
+        border-radius: 3px;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+    }
+    .barbeiro-btn-cancelar:hover {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+    .barbeiro-foto-preview {
+        width: 140px;
+        height: 140px;
+        object-fit: cover;
+        object-position: top center;
+        border-radius: 6px;
+        border: 1px solid #dee2e6;
+    }
+    .barbeiro-checkbox-list {
+        background: #ffffff;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        padding: 12px 16px;
+    }
+    .barbeiro-checkbox-list div,
+    .barbeiro-checkbox-list li {
+        margin-bottom: 6px;
+    }
+    .barbeiro-checkbox-list label {
+        font-weight: 400;
+        margin-bottom: 0;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>{{ titulo }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="contact-section section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="section-tittle text-center mb-40">
+                    <span>Gestão de Barbeiros</span>
+                    <h2>{{ subtitulo }}</h2>
+                </div>
+
+                <form class="form-contact barbeiro-form-card p-4 p-md-5 border bg-light" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Corrija os erros abaixo antes de continuar:</strong>
+                        {% if form.non_field_errors %}
+                        <ul class="mb-0 mt-2 pl-3">
+                            {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.nome.id_for_label }}">{{ form.nome.label }} *</label>
+                            {{ form.nome }}
+                            {% for error in form.nome.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        {% if form.username %}
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.username.id_for_label }}">{{ form.username.label }} *</label>
+                            {{ form.username }}
+                            {% for error in form.username.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="form-group col-md-6 mb-3">
+                            <label>Nome de usuário (login)</label>
+                            <input type="text" class="form-control" value="{{ barbeiro.usuario.username }}" disabled>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
+                            {{ form.email }}
+                            {% for error in form.email.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.telefone.id_for_label }}">{{ form.telefone.label }}</label>
+                            {{ form.telefone }}
+                            {% for error in form.telefone.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {% if form.password %}
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.password.id_for_label }}">{{ form.password.label }} *</label>
+                            {{ form.password }}
+                            {% for error in form.password.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="{{ form.password_confirm.id_for_label }}">{{ form.password_confirm.label }} *</label>
+                            {{ form.password_confirm }}
+                            {% for error in form.password_confirm.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="form-group mb-3">
+                        <label for="{{ form.bio.id_for_label }}">{{ form.bio.label }}</label>
+                        {{ form.bio }}
+                        {% for error in form.bio.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label>{{ form.especialidades.label }}</label>
+                        <div class="barbeiro-checkbox-list">
+                            {% if form.especialidades.field.queryset.exists %}
+                                {{ form.especialidades }}
+                            {% else %}
+                                <span class="text-muted small">Nenhuma especialidade cadastrada ainda.</span>
+                            {% endif %}
+                        </div>
+                        {% for error in form.especialidades.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label for="{{ form.foto.id_for_label }}">{{ form.foto.label }}</label>
+                        {% if barbeiro and barbeiro.foto %}
+                        <div class="mb-2">
+                            <p class="small text-muted mb-1">Foto atual:</p>
+                            <img src="{{ barbeiro.foto.url }}" alt="{{ barbeiro.usuario.nome }}" class="barbeiro-foto-preview">
+                        </div>
+                        {% endif %}
+                        {{ form.foto }}
+                        {% for error in form.foto.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group form-check mb-4">
+                        {{ form.ativo }}
+                        <label class="form-check-label" for="{{ form.ativo.id_for_label }}">{{ form.ativo.label }}</label>
+                        {% for error in form.ativo.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 12px;">
+                        <button type="submit" class="btn">{{ texto_botao }}</button>
+                        <a href="{% url 'painel_admin' %}#barbeiros" class="barbeiro-btn-cancelar">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

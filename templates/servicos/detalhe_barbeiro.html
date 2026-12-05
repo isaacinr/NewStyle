@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ barbeiro.usuario.nome }} | Barbeiros | NewStyle{% endblock %}
+
+{% block extra_css %}
+<style>
+    .barbeiro-detalhe-foto {
+        background-color: #16161a;
+        border-radius: 6px;
+        overflow: hidden;
+        height: 380px;
+    }
+    .barbeiro-detalhe-foto img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+        display: block;
+    }
+    .barbeiro-detalhe-avatar {
+        width: 100%;
+        height: 100%;
+        background-color: #1d2434;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .barbeiro-detalhe-avatar span {
+        width: 132px;
+        height: 132px;
+        border-radius: 50%;
+        background-color: #16161a;
+        border: 3px solid #d19f68;
+        color: #d19f68;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Oswald", sans-serif;
+        font-size: 54px;
+        font-weight: 600;
+    }
+    .barbeiro-esp-chip {
+        display: inline-block;
+        background-color: #1d2434;
+        color: #ffffff;
+        font-family: "Oswald", sans-serif;
+        font-size: 13px;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 3px;
+        margin: 0 6px 8px 0;
+    }
+    .barbeiro-btn-acao {
+        display: inline-block;
+        padding: 12px 24px;
+        font-family: "Oswald", sans-serif;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        border-radius: 3px;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+    }
+    .barbeiro-btn-voltar {
+        background-color: #ffffff;
+        color: #1d2434 !important;
+        border: 1px solid #1d2434;
+    }
+    .barbeiro-btn-voltar:hover {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+    .barbeiro-btn-editar {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+    .barbeiro-btn-editar:hover {
+        background-color: #d19f68;
+        color: #000000 !important;
+    }
+    .barbeiro-btn-excluir {
+        background-color: #c82333;
+        color: #ffffff !important;
+    }
+    .barbeiro-btn-excluir:hover {
+        background-color: #a71d2a;
+        color: #ffffff !important;
+    }
+    @media (max-width: 767px) {
+        .barbeiro-detalhe-foto {
+            height: 300px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>{{ barbeiro.usuario.nome }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="service-area section-padding30">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="bg-light border rounded p-4 p-md-5">
+                    <div class="row align-items-start">
+                        <div class="col-lg-5 mb-4 mb-lg-0">
+                            <div class="barbeiro-detalhe-foto">
+                                {% if barbeiro.foto %}
+                                    <img src="{{ barbeiro.foto.url }}" alt="{{ barbeiro.usuario.nome }}">
+                                {% else %}
+                                    <div class="barbeiro-detalhe-avatar" role="img" aria-label="{{ barbeiro.usuario.nome }}">
+                                        <span>{{ barbeiro.usuario.nome|slice:":1"|upper }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-lg-7 pl-lg-4">
+                            <div class="d-flex align-items-center flex-wrap mb-2">
+                                <span class="text-uppercase font-weight-bold mr-3" style="color:#d19f68;letter-spacing:1px;">Profissional NewStyle</span>
+                                {% if not barbeiro.ativo %}
+                                    <span class="badge badge-secondary px-3 py-2 text-uppercase">Inativo</span>
+                                {% elif is_admin %}
+                                    <span class="badge badge-success px-3 py-2 text-uppercase">Ativo</span>
+                                {% endif %}
+                            </div>
+
+                            <h2 class="mb-3">{{ barbeiro.usuario.nome }}</h2>
+
+                            <div class="mb-3">
+                                {% for esp in barbeiro.especialidades.all %}
+                                    <span class="barbeiro-esp-chip">{{ esp.nome }}</span>
+                                {% empty %}
+                                    <span class="barbeiro-esp-chip">Barbeiro Profissional</span>
+                                {% endfor %}
+                            </div>
+
+                            {% if barbeiro.bio %}
+                            <div class="mb-4">
+                                {{ barbeiro.bio|linebreaks }}
+                            </div>
+                            {% else %}
+                            <p class="text-muted mb-4">Especialista dedicado a oferecer o melhor atendimento na NewStyle.</p>
+                            {% endif %}
+
+                            {% if barbeiro.disponibilidades.all %}
+                            <div class="mb-4">
+                                <h5 class="mb-2">Horários de Atendimento</h5>
+                                <ul class="list-group">
+                                    {% for disp in barbeiro.disponibilidades.all %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                        <span>{{ disp.get_dia_semana_display }}</span>
+                                        <strong>{{ disp.hora_inicio|time:"H:i" }} às {{ disp.hora_fim|time:"H:i" }}</strong>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+
+                            <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                                {% if barbeiro.ativo %}
+                                    <a href="{% url 'criar_agendamento' %}" class="btn">Agendar Horário</a>
+                                {% endif %}
+                                <a href="{% url 'lista_barbeiros' %}" class="barbeiro-btn-acao barbeiro-btn-voltar">Voltar para Barbeiros</a>
+                            </div>
+
+                            {% if is_admin %}
+                            <hr class="my-4">
+                            <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                                <span class="text-muted small text-uppercase font-weight-bold mr-2">Administração:</span>
+                                <a href="{% url 'editar_barbeiro' barbeiro.pk %}" class="barbeiro-btn-acao barbeiro-btn-editar">Editar Barbeiro</a>
+                                {% if barbeiro.ativo %}
+                                    <a href="{% url 'excluir_barbeiro' barbeiro.pk %}" class="barbeiro-btn-acao barbeiro-btn-excluir">Desativar Barbeiro</a>
+                                {% endif %}
+                                <a href="{% url 'painel_admin' %}#barbeiros" class="barbeiro-btn-acao barbeiro-btn-voltar">Voltar à Central</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

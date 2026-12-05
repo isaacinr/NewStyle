@@ -107,6 +107,108 @@
         color: #d6dbe4;
         margin-bottom: 0;
     }
+    .barbeiro-table-card {
+        background: #ffffff;
+        border: 1px solid #e2e6ea;
+        border-radius: 7px;
+        overflow: hidden;
+    }
+    .barbeiro-table th {
+        background-color: #1d2434;
+        color: #ffffff;
+        font-family: "Oswald", sans-serif;
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 13px;
+        letter-spacing: 0.6px;
+        border-color: #1d2434 !important;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    .barbeiro-table td {
+        vertical-align: middle;
+        font-size: 14px;
+        color: #1d2434;
+    }
+    .barbeiro-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: top center;
+        border: 2px solid #d19f68;
+        display: block;
+    }
+    .barbeiro-avatar-placeholder {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background-color: #1d2434;
+        color: #d19f68;
+        border: 2px solid #d19f68;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Oswald", sans-serif;
+        font-size: 20px;
+        font-weight: 600;
+        user-select: none;
+    }
+    .barbeiro-esp-badge {
+        background-color: #f3ece2;
+        color: #1d2434;
+        font-weight: 500;
+        font-size: 12px;
+        margin: 2px 3px 2px 0;
+    }
+    .barbeiro-row-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .barbeiro-row-btn {
+        display: inline-block;
+        padding: 5px 11px;
+        font-family: "Oswald", sans-serif;
+        font-size: 12px;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        border-radius: 3px;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+    .barbeiro-row-btn-ver {
+        background-color: #ffffff;
+        color: #1d2434 !important;
+        border: 1px solid #1d2434;
+    }
+    .barbeiro-row-btn-ver:hover {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+    .barbeiro-row-btn-editar {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+    .barbeiro-row-btn-editar:hover {
+        background-color: #d19f68;
+        color: #000000 !important;
+    }
+    .barbeiro-row-btn-desativar {
+        background-color: #c82333;
+        color: #ffffff !important;
+    }
+    .barbeiro-row-btn-desativar:hover {
+        background-color: #a71d2a;
+        color: #ffffff !important;
+    }
+    .barbeiro-row-btn-disabled {
+        background-color: #6c757d;
+        color: #ffffff !important;
+        opacity: 0.7;
+        cursor: default;
+    }
 </style>
 {% endblock %}
 
@@ -217,12 +319,12 @@
                         </div>
                     </a>
                 </div>
-                <div id="barbeiros" class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
                     <a href="{% url 'lista_barbeiros' %}" class="central-action-link">
                         <div class="central-action-card">
                             <div class="central-action-icon"><i class="fas fa-user-friends"></i></div>
                             <h4>Equipe de Barbeiros</h4>
-                            <p>Confira os profissionais ativos e suas especialidades.</p>
+                            <p>Ver a página pública da equipe</p>
                         </div>
                     </a>
                 </div>
@@ -236,6 +338,80 @@
                     </a>
                 </div>
             </div>
+        </div>
+
+        <!-- Gestão de Barbeiros -->
+        <div id="barbeiros" class="mb-5 pt-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4" style="gap: 12px;">
+                <h3 class="central-group-title mb-0">Gestão de Barbeiros</h3>
+                <a href="{% url 'criar_barbeiro' %}" class="btn">Novo Barbeiro</a>
+            </div>
+
+            {% if barbeiros %}
+            <div class="barbeiro-table-card">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered barbeiro-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Foto</th>
+                                <th>Nome</th>
+                                <th>Username</th>
+                                <th>E-mail</th>
+                                <th>Especialidades</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for barbeiro in barbeiros %}
+                            <tr>
+                                <td>
+                                    {% if barbeiro.foto %}
+                                        <img src="{{ barbeiro.foto.url }}" alt="{{ barbeiro.usuario.nome }}" class="barbeiro-avatar">
+                                    {% else %}
+                                        <span class="barbeiro-avatar-placeholder" title="{{ barbeiro.usuario.nome }}" aria-label="{{ barbeiro.usuario.nome }}">{{ barbeiro.usuario.nome|slice:":1"|upper }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="font-weight-bold">{{ barbeiro.usuario.nome }}</td>
+                                <td><code>{{ barbeiro.usuario.username }}</code></td>
+                                <td>{{ barbeiro.usuario.email|default:"—" }}</td>
+                                <td>
+                                    {% for esp in barbeiro.especialidades.all %}
+                                        <span class="badge barbeiro-esp-badge">{{ esp.nome }}</span>
+                                    {% empty %}
+                                        <span class="text-muted">—</span>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    {% if barbeiro.ativo %}
+                                        <span class="badge badge-success px-2 py-1 text-uppercase">Ativo</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary px-2 py-1 text-uppercase">Inativo</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="barbeiro-row-actions">
+                                        <a href="{% url 'detalhe_barbeiro' barbeiro.pk %}" class="barbeiro-row-btn barbeiro-row-btn-ver">Ver</a>
+                                        <a href="{% url 'editar_barbeiro' barbeiro.pk %}" class="barbeiro-row-btn barbeiro-row-btn-editar">Editar</a>
+                                        {% if barbeiro.ativo %}
+                                            <a href="{% url 'excluir_barbeiro' barbeiro.pk %}" class="barbeiro-row-btn barbeiro-row-btn-desativar">Desativar</a>
+                                        {% else %}
+                                            <span class="barbeiro-row-btn barbeiro-row-btn-disabled">Desativado</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <div class="p-4 p-md-5 border bg-light rounded text-center">
+                <p class="mb-3">Nenhum barbeiro cadastrado até o momento.</p>
+                <a href="{% url 'criar_barbeiro' %}" class="btn">Cadastrar Primeiro Barbeiro</a>
+            </div>
+            {% endif %}
         </div>
 
         {# c) Atalhos do Django Admin e d) Botão Abrir Django Admin #}

@@ -1,6 +1,44 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block extra_css %}
+<style>
+    .home-barbeiro-img {
+        height: 360px;
+        background-color: #1d2434;
+    }
+    .home-barbeiro-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+        display: block;
+    }
+    .home-barbeiro-avatar {
+        width: 100%;
+        height: 100%;
+        background-color: #1d2434;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .home-barbeiro-avatar span {
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        background-color: #16161a;
+        border: 3px solid #d19f68;
+        color: #d19f68;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Oswald", sans-serif;
+        font-size: 46px;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
         <!-- slider Area Start -->
         <div class="slider-area position-relative fix">
@@ -136,15 +174,13 @@
                     <!-- single Team -->
                     <div class="col-xl-4 col-lg-4 col-md-6">
                         <div class="single-team mb-80 text-center">
-                            <div class="team-img">
+                            <div class="team-img home-barbeiro-img">
                                 {% if barbeiro.foto %}
                                     <img src="{{ barbeiro.foto.url }}" alt="{{ barbeiro.usuario.nome }}">
-                                {% elif forloop.counter == 1 %}
-                                    <img src="{% static 'img/gallery/team1.png' %}" alt="{{ barbeiro.usuario.nome }}">
-                                {% elif forloop.counter == 2 %}
-                                    <img src="{% static 'img/gallery/team2.png' %}" alt="{{ barbeiro.usuario.nome }}">
                                 {% else %}
-                                    <img src="{% static 'img/gallery/team3.png' %}" alt="{{ barbeiro.usuario.nome }}">
+                                    <div class="home-barbeiro-avatar" role="img" aria-label="{{ barbeiro.usuario.nome }}">
+                                        <span>{{ barbeiro.usuario.nome|slice:":1"|upper }}</span>
+                                    </div>
                                 {% endif %}
                             </div>
                             <div class="team-caption">
