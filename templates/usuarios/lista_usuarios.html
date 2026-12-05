@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gerenciar Usuários &amp; Clientes | NewStyle{% endblock %}
+
+{% block messages %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .usuario-stat-card {
+        background: #ffffff;
+        border: 1px solid #e2e6ea;
+        border-top: 3px solid #d19f68;
+        border-radius: 6px;
+        padding: 18px 14px;
+        text-align: center;
+        height: 100%;
+    }
+    .usuario-stat-card .stat-value {
+        font-family: "Oswald", sans-serif;
+        font-size: 28px;
+        font-weight: 600;
+        color: #1d2434;
+        line-height: 1.1;
+        margin-bottom: 4px;
+    }
+    .usuario-stat-card .stat-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #5c6475;
+        margin-bottom: 0;
+    }
+    .usuario-avatar-mini {
+        width: 42px;
+        height: 42px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 1px solid #d19f68;
+    }
+    .usuario-admin-btn {
+        display: inline-block;
+        padding: 6px 12px;
+        font-family: "Oswald", sans-serif;
+        font-size: 12px;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        border-radius: 3px;
+        transition: all 0.2s ease;
+    }
+    .usuario-admin-btn-view {
+        background-color: #ffffff;
+        color: #1d2434 !important;
+        border: 1px solid #1d2434;
+    }
+    .usuario-admin-btn-view:hover {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+    .usuario-admin-btn-edit {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+    .usuario-admin-btn-edit:hover {
+        background-color: #d19f68;
+        color: #000000 !important;
+    }
+    .usuario-admin-btn-delete {
+        background-color: #c82333;
+        color: #ffffff !important;
+    }
+    .usuario-admin-btn-delete:hover {
+        background-color: #a71d2a;
+        color: #ffffff !important;
+    }
+    .usuario-btn-voltar {
+        display: inline-block;
+        padding: 14px 28px;
+        font-family: "Oswald", sans-serif;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background-color: #ffffff;
+        color: #1d2434 !important;
+        border: 1px solid #1d2434;
+        border-radius: 3px;
+        transition: all 0.2s ease;
+    }
+    .usuario-btn-voltar:hover {
+        background-color: #1d2434;
+        color: #ffffff !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!--? Hero Start -->
+<div class="slider-area2">
+    <div class="slider-height2 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="hero-cap hero-cap2 pt-70 text-center">
+                        <h2>Gerenciar Usuários &amp; Clientes</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Hero End -->
+
+<section class="service-area section-padding30">
+    <div class="container">
+        {% if messages %}
+        <div class="row mb-4">
+            <div class="col-12">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Fechar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4" style="gap: 12px;">
+            <div>
+                <span class="text-uppercase font-weight-bold" style="color:#d19f68;letter-spacing:1px;">Central do Administrador</span>
+                <h2 class="mb-0">Usuários &amp; Clientes Cadastrados</h2>
+            </div>
+            <div class="d-flex flex-wrap" style="gap: 10px;">
+                <a href="{% url 'criar_usuario' %}" class="btn">Novo Usuário/Cliente</a>
+                <a href="{% url 'painel_admin' %}" class="usuario-btn-voltar">Voltar ao Painel</a>
+            </div>
+        </div>
+
+        <!-- Resumo numérico -->
+        <div class="row mb-4">
+            <div class="col-6 col-md-3 mb-3">
+                <div class="usuario-stat-card">
+                    <div class="stat-value">{{ total_usuarios }}</div>
+                    <p class="stat-label">Total de Contas</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <div class="usuario-stat-card">
+                    <div class="stat-value">{{ total_clientes }}</div>
+                    <p class="stat-label">Clientes</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <div class="usuario-stat-card">
+                    <div class="stat-value">{{ total_barbeiros }}</div>
+                    <p class="stat-label">Barbeiros</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <div class="usuario-stat-card">
+                    <div class="stat-value">{{ total_admins }}</div>
+                    <p class="stat-label">Administradores</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Busca e Filtro -->
+        <form method="get" class="p-3 mb-4 bg-light border rounded">
+            <div class="form-row align-items-end">
+                <div class="col-md-6 mb-2 mb-md-0">
+                    <label for="id_q" class="font-weight-bold mb-1">Buscar por nome ou e-mail</label>
+                    <input type="text" name="q" id="id_q" class="form-control" value="{{ q }}" placeholder="Digite nome, e-mail ou username...">
+                </div>
+                <div class="col-md-3 mb-2 mb-md-0">
+                    <label for="id_perfil" class="font-weight-bold mb-1">Filtrar por perfil</label>
+                    <select name="perfil" id="id_perfil" class="form-control">
+                        <option value="">Todos os perfis</option>
+                        {% for codigo, rotulo in perfis_choices %}
+                            <option value="{{ codigo }}" {% if perfil_filtro == codigo %}selected{% endif %}>{{ rotulo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex" style="gap: 8px;">
+                    <button type="submit" class="btn btn-sm flex-fill">Filtrar</button>
+                    {% if q or perfil_filtro %}
+                        <a href="{% url 'lista_usuarios' %}" class="usuario-admin-btn usuario-admin-btn-view d-flex align-items-center">Limpar</a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover bg-white">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Usuário</th>
+                        <th>E-mail / Telefone</th>
+                        <th>Perfil</th>
+                        <th>Nível / XP</th>
+                        <th>Status</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in usuarios %}
+                    <tr>
+                        <td class="align-middle">
+                            <div class="d-flex align-items-center" style="gap: 10px;">
+                                {% if item.cliente and item.cliente.foto %}
+                                    <img src="{{ item.cliente.foto.url }}" alt="{{ item.nome|default:item.username }}" class="usuario-avatar-mini">
+                                {% else %}
+                                    <img src="{% static 'img/gallery/team1.png' %}" alt="{{ item.nome|default:item.username }}" class="usuario-avatar-mini">
+                                {% endif %}
+                                <div>
+                                    <strong>{{ item.nome|default:item.username }}</strong>
+                                    <div class="small text-muted">@{{ item.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="align-middle">
+                            <div>{{ item.email|default:"—" }}</div>
+                            <div class="small text-muted">{{ item.telefone|default:"Sem telefone" }}</div>
+                        </td>
+                        <td class="align-middle">
+                            {% if item.perfil == 'admin' or item.is_staff %}
+                                <span class="badge badge-warning text-dark px-2 py-1 text-uppercase">{{ item.get_perfil_display }}</span>
+                            {% elif item.perfil == 'barbeiro' %}
+                                <span class="badge badge-info px-2 py-1 text-uppercase">{{ item.get_perfil_display }}</span>
+                            {% else %}
+                                <span class="badge badge-dark px-2 py-1 text-uppercase">{{ item.get_perfil_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="align-middle">
+                            {% if item.cliente %}
+                                <span class="badge badge-secondary px-2 py-1 text-uppercase">{{ item.cliente.get_nivel_display }}</span>
+                                <span class="ml-1 font-weight-bold">{{ item.cliente.saldo_xp }} XP</span>
+                            {% else %}
+                                <span class="text-muted small">Sem perfil cliente</span>
+                            {% endif %}
+                        </td>
+                        <td class="align-middle">
+                            {% if item.is_active %}
+                                <span class="badge badge-success px-2 py-1 text-uppercase">Ativo</span>
+                            {% else %}
+                                <span class="badge badge-secondary px-2 py-1 text-uppercase">Inativo</span>
+                            {% endif %}
+                        </td>
+                        <td class="align-middle text-center text-nowrap">
+                            <a href="{% url 'detalhe_usuario' item.pk %}" class="usuario-admin-btn usuario-admin-btn-view">Detalhar</a>
+                            <a href="{% url 'editar_usuario' item.pk %}" class="usuario-admin-btn usuario-admin-btn-edit">Editar</a>
+                            <a href="{% url 'excluir_usuario' item.pk %}" class="usuario-admin-btn usuario-admin-btn-delete">Excluir</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            Nenhum usuário encontrado com os filtros informados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
