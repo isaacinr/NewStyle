@@ -29,29 +29,42 @@
                     <h2>Reserve seu horário na NewStyle</h2>
                 </div>
                 <div class="p-4 border bg-light">
-                    <div class="form-group mb-3">
-                        <label for="id_barbeiro">Barbeiro disponível</label>
-                        <select id="id_barbeiro" class="form-control">
-                            {% for barbeiro in barbeiros %}
-                                <option value="{{ barbeiro.id_barbeiro }}">{{ barbeiro.usuario.nome }}</option>
-                            {% empty %}
-                                <option value="">Nenhum barbeiro cadastrado</option>
-                            {% endfor %}
-                        </select>
+                    {% if not barbeiros or not servicos %}
+                    <div class="alert alert-warning" role="alert">
+                        Não há barbeiros ou serviços ativos para agendar no momento.
                     </div>
-                    <div class="form-group mb-4">
-                        <label>Serviços disponíveis</label>
-                        <ul class="list-group">
-                            {% for servico in servicos %}
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <span>{{ servico.nome }} ({{ servico.duracao_min }} min)</span>
-                                <strong>R$ {{ servico.preco }} • +{{ servico.xp_gerado }} XP</strong>
-                            </li>
-                            {% empty %}
-                            <li class="list-group-item">Nenhum serviço disponível no momento.</li>
-                            {% endfor %}
-                        </ul>
-                    </div>
+                    {% endif %}
+                    <form method="post">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {{ form.non_field_errors }}
+                        </div>
+                        {% endif %}
+                        <div class="form-group mb-3">
+                            {{ form.barbeiro.label_tag }}
+                            {{ form.barbeiro }}
+                            {{ form.barbeiro.errors }}
+                        </div>
+                        <div class="form-group mb-3">
+                            {{ form.data_hora_inicio.label_tag }}
+                            {{ form.data_hora_inicio }}
+                            {{ form.data_hora_inicio.errors }}
+                        </div>
+                        <fieldset class="form-group mb-3">
+                            <legend class="h6">{{ form.servicos.label }}</legend>
+                            {{ form.servicos }}
+                            {{ form.servicos.errors }}
+                        </fieldset>
+                        <div class="form-group mb-4">
+                            {{ form.observacao.label_tag }}
+                            {{ form.observacao }}
+                            {{ form.observacao.errors }}
+                        </div>
+                        <button type="submit" class="btn" {% if not barbeiros or not servicos %}disabled{% endif %}>
+                            Confirmar Agendamento
+                        </button>
+                    </form>
                     <div class="d-flex flex-wrap justify-content-between align-items-center">
                         <a href="{% url 'lista_servicos' %}" class="btn mb-2">Ver Serviços</a>
                         <a href="{% url 'meus_agendamentos' %}" class="btn mb-2">Meus Agendamentos</a>
