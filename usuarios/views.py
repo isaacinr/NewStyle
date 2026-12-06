@@ -1,8 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from agendamentos.models import Agendamento
@@ -14,18 +16,129 @@ from .forms import (
     CadastroClienteForm,
     EditarPerfilClienteForm,
 )
-from .models import Usuario
+from .models import Cliente, Usuario
+
+
+FORMATOS_ROSTO_GUIA = {
+    'oval': {
+        'resumo': 'Proporções equilibradas, testa levemente maior que o queixo e contorno suave.',
+        'testa_macas': 'Maçãs do rosto discretamente largas e contornos arredondados.',
+        'mandibula_queixo': 'Mandíbula suavizada sem ângulos muito marcados.',
+        'dica_espelho': 'Compare altura x largura: o comprimento do rosto é cerca de 1,5x a largura das maçãs.',
+    },
+    'quadrado': {
+        'resumo': 'Testa, maçãs e maxilar com larguras semelhantes e mandíbula bem definida.',
+        'testa_macas': 'Linha capilar reta e maçãs alinhadas verticalmente com o maxilar.',
+        'mandibula_queixo': 'Ângulo mandibular reto e firme, queixo largo.',
+        'dica_espelho': 'Observe os cantos do maxilar no espelho: eles formam ângulos próximos a 90°.',
+    },
+    'redondo': {
+        'resumo': 'Altura e largura muito próximas, bochechas cheias e sem cantos angulosos.',
+        'testa_macas': 'Maçãs do rosto são a região mais larga; contornos curvos.',
+        'mandibula_queixo': 'Queixo curto e arredondado com transição suave.',
+        'dica_espelho': 'Compare a largura das bochechas com a altura do rosto: as medidas são quase iguais.',
+    },
+    'triangular': {
+        'resumo': 'Maxilar mais largo que a testa ou formato invertido com queixo mais estreito.',
+        'testa_macas': 'Testa mais estreita em comparação ao terço inferior do rosto.',
+        'mandibula_queixo': 'Linha da mandíbula larga e expressiva.',
+        'dica_espelho': 'Compare a largura da testa com a linha do maxilar: o maxilar se destaca mais.',
+    },
+    'diamante': {
+        'resumo': 'Maçãs do rosto proeminentes e largas com testa e queixo mais estreitos.',
+        'testa_macas': 'Zonas laterais das maçãs bem marcadas e testa afunilada.',
+        'mandibula_queixo': 'Queixo mais pontiagudo ou estreito e ângulos definidos.',
+        'dica_espelho': 'Trace mentalmente um losango ligando testa, maçãs e queixo.',
+    },
+}
 
 
 def visagismo_ia(request):
-    """Renderiza a página de consultoria de visagismo e provador virtual com IA."""
-    servicos_ia = (
-        Servico.objects.filter(ativo=True)
-        .exclude(prompt_ia__isnull=True)
-        .exclude(prompt_ia='')
-        .order_by('id_servico')
+    """Renderiza a consultoria de visagismo (4 etapas) e salva o formato de rosto."""
+    cliente = (
+        Cliente.objects.filter(usuario=request.user).first()
+        if request.user.is_authenticated
+        else None
     )
-    return render(request, 'usuarios/visagismo_ia.html', {'servicos_ia': servicos_ia})
+
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            messages.error(
+                request,
+                'Faça login para salvar o formato de rosto no seu perfil.',
+            )
+            return redirect_to_login(
+                reverse('visagismo_ia'),
+                login_url=reverse('login'),
+            )
+
+        if cliente is None:
+            messages.error(
+                request,
+                'Apenas contas com perfil de cliente podem salvar o formato de rosto.',
+            )
+            return redirect('visagismo_ia')
+
+        formato_escolhido = request.POST.get('formato_rosto', '').strip().lower()
+        formatos_validos = dict(Cliente.FORMATO_ROSTO_CHOICES)
+        if formato_escolhido not in formatos_validos:
+            messages.error(
+                request,
+                'Formato de rosto inválido. Selecione uma opção válida.',
+            )
+            return redirect('visagismo_ia')
+
+        cliente.formato_rosto = formato_escolhido
+        cliente.save(update_fields=['formato_rosto'])
+        messages.success(
+            request,
+            f'Formato de rosto "{formatos_validos[formato_escolhido]}" salvo no seu perfil!',
+        )
+        return redirect('visagismo_ia')
+
+    todos_servicos = list(Servico.objects.filter(ativo=True).order_by('preco', 'nome'))
+    servicos_ia = [
+        servico
+        for servico in todos_servicos
+        if servico.prompt_ia and servico.prompt_ia.strip()
+    ]
+
+    formatos_rosto = [
+        {
+            'codigo': codigo,
+            'nome': nome,
+            **FORMATOS_ROSTO_GUIA[codigo],
+        }
+        for codigo, nome in Cliente.FORMATO_ROSTO_CHOICES
+    ]
+
+    servicos_catalogo_json = [
+        {
+            'id': s.pk,
+            'nome': s.nome,
+            'descricao': s.descricao,
+            'preco': f'{s.preco:.2f}',
+            'duracao_min': s.duracao_min,
+            'xp_gerado': s.xp_gerado,
+            'prompt_ia': s.prompt_ia or '',
+            'imagem_url': s.imagem_exemplo.url if s.imagem_exemplo else '',
+        }
+        for s in todos_servicos
+    ]
+
+    formato_salvo = cliente.formato_rosto if cliente and cliente.formato_rosto else ''
+    formato_inicial = formato_salvo or 'oval'
+
+    context = {
+        'servicos_ia': servicos_ia,
+        'todos_servicos': todos_servicos,
+        'cliente': cliente,
+        'formatos_rosto': formatos_rosto,
+        'formato_salvo': formato_salvo,
+        'formato_inicial': formato_inicial,
+        'servicos_catalogo_json': servicos_catalogo_json,
+    }
+    return render(request, 'usuarios/visagismo_ia.html', context)
 
 
 def login_view(request):

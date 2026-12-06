@@ -1,3 +1,4 @@
+from decimal import Decimal
 import io
 import tempfile
 
@@ -6,6 +7,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
+from servicos.models import Servico
 from .models import Cliente, Usuario
 
 
@@ -230,3 +232,82 @@ class UsuarioClienteCrudTests(TestCase):
                 self.assertEqual(self.cliente_user.perfil, 'cliente')
                 self.assertFalse(self.cliente_user.is_staff)
                 self.assertFalse(self.cliente_user.is_superuser)
+
+
+class VisagismoIATests(TestCase):
+    def setUp(self):
+        self.cliente_user = Usuario.objects.create_user(
+            username='cliente_visagismo',
+            email='visagismo@newstyle.com.br',
+            password='SenhaForte@2026',
+            nome='Cliente Visagismo',
+            perfil='cliente',
+        )
+        self.cliente = Cliente.objects.create(
+            usuario=self.cliente_user,
+            saldo_xp=100,
+            nivel='bronze',
+            formato_rosto='quadrado',
+        )
+        self.servico_ia = Servico.objects.create(
+            nome='Degradê Navalhado',
+            descricao='Skin fade com acabamento na navalha.',
+            preco=Decimal('55.00'),
+            duracao_min=45,
+            xp_gerado=60,
+            prompt_ia='High skin fade haircut with sharp hairline.',
+            ativo=True,
+        )
+
+    def test_get_visagismo_renderiza_quatro_etapas_e_servicos_ia(self):
+        response = self.client.get(reverse('visagismo_ia'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Identificação do Formato de Rosto')
+        self.assertContains(response, 'Guia de Autoanálise da Curvatura do Fio')
+        self.assertContains(response, 'Catálogo Inteligente de Indicações')
+        self.assertContains(response, 'Provador Virtual (IA)')
+        self.assertContains(response, 'Degradê Navalhado')
+        self.assertContains(response, 'High skin fade haircut with sharp hairline.')
+
+    def test_cliente_logado_pre_seleciona_formato_rosto_salvo(self):
+        self.client.force_login(self.cliente_user)
+        response = self.client.get(reverse('visagismo_ia'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Salvo no seu perfil: Quadrado')
+        self.assertContains(
+            response,
+            '<input type="hidden" name="formato_rosto" id="input-formato-rosto" value="quadrado">',
+            html=False,
+        )
+
+    def test_cliente_logado_salva_formato_rosto_valido_via_post(self):
+        self.client.force_login(self.cliente_user)
+        response = self.client.post(
+            reverse('visagismo_ia'),
+            {'formato_rosto': 'diamante'},
+        )
+
+        self.assertRedirects(response, reverse('visagismo_ia'))
+        self.cliente.refresh_from_db()
+        self.assertEqual(self.cliente.formato_rosto, 'diamante')
+
+    def test_post_formato_invalido_nao_altera_banco(self):
+        self.client.force_login(self.cliente_user)
+        response = self.client.post(
+            reverse('visagismo_ia'),
+            {'formato_rosto': 'hexagonal_invalido'},
+            follow=True,
+        )
+
+        self.assertRedirects(response, reverse('visagismo_ia'))
+        self.cliente.refresh_from_db()
+        self.assertEqual(self.cliente.formato_rosto, 'quadrado')
+        self.assertContains(response, 'Formato de rosto inválido')
+
+    def test_post_visagismo_anonimo_redireciona_para_login(self):
+        url = reverse('visagismo_ia')
+        response = self.client.post(url, {'formato_rosto': 'oval'})
+
+        self.assertRedirects(response, f"{reverse('login')}?next={url}")
