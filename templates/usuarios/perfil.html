@@ -46,6 +46,7 @@
                                 {% if cliente %}
                                     <p class="mb-1"><strong>Saldo de XP:</strong> {{ cliente.saldo_xp }} XP (Nível {{ cliente.get_nivel_display }})</p>
                                     <p class="mb-1"><strong>Formato de Rosto:</strong> {{ cliente.get_formato_rosto_display|default:"Ainda não definido" }}</p>
+                                    <p class="mb-1"><strong>Curvatura do Cabelo:</strong> {{ cliente.get_curvatura_cabelo_display|default:"Ainda não definida" }}</p>
                                     <p class="mb-0"><strong>Agendamentos realizados:</strong> {{ total_agendamentos }}</p>
                                 {% endif %}
                             </div>
