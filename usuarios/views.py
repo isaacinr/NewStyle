@@ -1,11 +1,21 @@
+import base64
+import json
+import logging
+import os
+import urllib.error
+import urllib.request
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from agendamentos.models import Agendamento
 from fidelidade.models import MovimentacaoXP, Resgate
@@ -16,7 +26,9 @@ from .forms import (
     CadastroClienteForm,
     EditarPerfilClienteForm,
 )
-from .models import Cliente, Usuario
+from .models import Cliente, ReferenciaCorte, Usuario
+
+logger = logging.getLogger(__name__)
 
 
 FORMATOS_ROSTO_GUIA = {
@@ -52,9 +64,62 @@ FORMATOS_ROSTO_GUIA = {
     },
 }
 
+CURVATURAS_GUIA = {
+    '1': {
+        'grupo': 'Liso',
+        'subtitulo': '1A • 1B • 1C',
+        'como_identificar': 'Fio reto da raiz às pontas, sem ondas; tende a ter raiz mais oleosa e brilho alinhado.',
+    },
+    '2A': {
+        'grupo': 'Ondulado',
+        'subtitulo': 'Onda bem aberta',
+        'como_identificar': 'Raiz lisa que forma ondas longas e suaves em "S" apenas do meio para as pontas.',
+    },
+    '2B': {
+        'grupo': 'Ondulado',
+        'subtitulo': 'Onda média',
+        'como_identificar': 'Ondas em "S" mais perceptíveis desde próximo ao topo, com leve frizz e volume moderado.',
+    },
+    '2C': {
+        'grupo': 'Ondulado',
+        'subtitulo': 'Onda intensa',
+        'como_identificar': 'Ondas bem marcadas que quase formam cachos abertos nas pontas e têm mais corpo.',
+    },
+    '3A': {
+        'grupo': 'Cacheado',
+        'subtitulo': 'Cacho largo',
+        'como_identificar': 'Espirais soltas e largas (espessura aproximada de um dedo), com brilho e definição natural.',
+    },
+    '3B': {
+        'grupo': 'Cacheado',
+        'subtitulo': 'Cacho médio',
+        'como_identificar': 'Cachos bem definidos em espiral fechada (espessura de um marcador), com volume equilibrado.',
+    },
+    '3C': {
+        'grupo': 'Cacheado',
+        'subtitulo': 'Cacho pequeno',
+        'como_identificar': 'Molas estreitas e bem juntas (espessura de um lápis), alta densidade e encolhimento moderado.',
+    },
+    '4A': {
+        'grupo': 'Crespo',
+        'subtitulo': 'Mola fechada',
+        'como_identificar': 'Cachos bem pequenos em espiral contínua e visível mesmo quando secos, com textura macia.',
+    },
+    '4B': {
+        'grupo': 'Crespo',
+        'subtitulo': 'Zigue-zague',
+        'como_identificar': 'Fios dobram em ângulos em forma de "Z" mais do que em círculos, com ótimo volume estrutural.',
+    },
+    '4C': {
+        'grupo': 'Crespo',
+        'subtitulo': 'Zigue-zague denso',
+        'como_identificar': 'Textura muito compacta e densa, com fator de encolhimento elevado e alta resistência para cortes geométricos.',
+    },
+}
+
 
 def visagismo_ia(request):
-    """Renderiza a consultoria de visagismo (4 etapas) e salva o formato de rosto."""
+    """Renderiza a consultoria de visagismo v2 e salva formato_rosto/curvatura_cabelo."""
     cliente = (
         Cliente.objects.filter(usuario=request.user).first()
         if request.user.is_authenticated
@@ -65,7 +130,7 @@ def visagismo_ia(request):
         if not request.user.is_authenticated:
             messages.error(
                 request,
-                'Faça login para salvar o formato de rosto no seu perfil.',
+                'Faça login para salvar suas preferências de visagismo no perfil.',
             )
             return redirect_to_login(
                 reverse('visagismo_ia'),
@@ -75,24 +140,51 @@ def visagismo_ia(request):
         if cliente is None:
             messages.error(
                 request,
-                'Apenas contas com perfil de cliente podem salvar o formato de rosto.',
+                'Apenas contas com perfil de cliente podem salvar preferências de visagismo.',
             )
             return redirect('visagismo_ia')
 
-        formato_escolhido = request.POST.get('formato_rosto', '').strip().lower()
+        formato_raw = request.POST.get('formato_rosto', '').strip().lower()
+        curvatura_raw = request.POST.get('curvatura_cabelo', '').strip().upper()
         formatos_validos = dict(Cliente.FORMATO_ROSTO_CHOICES)
-        if formato_escolhido not in formatos_validos:
+        curvaturas_validas = dict(Cliente.CURVATURA_CHOICES)
+
+        campos_atualizados = []
+        resumo_salvo = []
+
+        if 'formato_rosto' in request.POST and formato_raw != '':
+            if formato_raw not in formatos_validos:
+                messages.error(
+                    request,
+                    'Formato de rosto inválido. Selecione uma opção válida.',
+                )
+                return redirect('visagismo_ia')
+            cliente.formato_rosto = formato_raw
+            campos_atualizados.append('formato_rosto')
+            resumo_salvo.append(f'Formato "{formatos_validos[formato_raw]}"')
+
+        if 'curvatura_cabelo' in request.POST and curvatura_raw != '':
+            if curvatura_raw not in curvaturas_validas:
+                messages.error(
+                    request,
+                    'Curvatura de cabelo inválida. Selecione uma opção de 1 a 4C.',
+                )
+                return redirect('visagismo_ia')
+            cliente.curvatura_cabelo = curvatura_raw
+            campos_atualizados.append('curvatura_cabelo')
+            resumo_salvo.append(f'Curvatura "{curvaturas_validas[curvatura_raw]}"')
+
+        if not campos_atualizados:
             messages.error(
                 request,
-                'Formato de rosto inválido. Selecione uma opção válida.',
+                'Selecione um formato de rosto ou curvatura de cabelo para salvar.',
             )
             return redirect('visagismo_ia')
 
-        cliente.formato_rosto = formato_escolhido
-        cliente.save(update_fields=['formato_rosto'])
+        cliente.save(update_fields=campos_atualizados)
         messages.success(
             request,
-            f'Formato de rosto "{formatos_validos[formato_escolhido]}" salvo no seu perfil!',
+            f'{" e ".join(resumo_salvo)} salvo(s) no seu perfil!',
         )
         return redirect('visagismo_ia')
 
@@ -112,6 +204,60 @@ def visagismo_ia(request):
         for codigo, nome in Cliente.FORMATO_ROSTO_CHOICES
     ]
 
+    curvaturas_guia = [
+        {
+            'codigo': codigo,
+            'nome': nome,
+            **CURVATURAS_GUIA[codigo],
+        }
+        for codigo, nome in Cliente.CURVATURA_CHOICES
+    ]
+
+    formato_salvo = cliente.formato_rosto if cliente and cliente.formato_rosto else ''
+    curvatura_salva = cliente.curvatura_cabelo if cliente and cliente.curvatura_cabelo else ''
+    formato_inicial = formato_salvo or 'oval'
+    curvatura_inicial = curvatura_salva or '2B'
+
+    # Filtros opcionais via querystring (?formato=...&curvatura=...&modo_filtro=...)
+    formato_filtro = request.GET.get('formato', '').strip().lower()
+    curvatura_filtro = request.GET.get('curvatura', '').strip().upper()
+    modo_filtro = request.GET.get('modo_filtro', '').strip().lower()
+
+    todas_referencias = list(
+        ReferenciaCorte.objects.filter(ativo=True)
+        .select_related('servico')
+        .order_by('titulo')
+    )
+    referencias_filtradas = todas_referencias
+    if modo_filtro != 'todos':
+        if formato_filtro in dict(Cliente.FORMATO_ROSTO_CHOICES) and modo_filtro != 'curvatura':
+            referencias_filtradas = [
+                ref for ref in referencias_filtradas if ref.formato_rosto == formato_filtro
+            ]
+        if curvatura_filtro in dict(Cliente.CURVATURA_CHOICES) and modo_filtro != 'rosto':
+            referencias_filtradas = [
+                ref for ref in referencias_filtradas if ref.curvatura_cabelo == curvatura_filtro
+            ]
+
+    referencias_catalogo_json = [
+        {
+            'id': ref.pk,
+            'titulo': ref.titulo,
+            'formato_rosto': ref.formato_rosto,
+            'formato_label': ref.get_formato_rosto_display(),
+            'curvatura_cabelo': ref.curvatura_cabelo,
+            'curvatura_label': ref.get_curvatura_cabelo_display(),
+            'descricao': ref.descricao,
+            'imagem_url': ref.imagem.url if ref.imagem else '',
+            'servico_id': ref.servico.pk if ref.servico else None,
+            'servico_nome': ref.servico.nome if ref.servico else '',
+            'servico_preco': f'{ref.servico.preco:.2f}' if ref.servico else '',
+            'servico_xp': ref.servico.xp_gerado if ref.servico else 0,
+            'servico_prompt': ref.servico.prompt_ia if (ref.servico and ref.servico.prompt_ia) else '',
+        }
+        for ref in todas_referencias
+    ]
+
     servicos_catalogo_json = [
         {
             'id': s.pk,
@@ -126,19 +272,301 @@ def visagismo_ia(request):
         for s in todos_servicos
     ]
 
-    formato_salvo = cliente.formato_rosto if cliente and cliente.formato_rosto else ''
-    formato_inicial = formato_salvo or 'oval'
-
     context = {
         'servicos_ia': servicos_ia,
         'todos_servicos': todos_servicos,
         'cliente': cliente,
         'formatos_rosto': formatos_rosto,
+        'curvaturas_guia': curvaturas_guia,
         'formato_salvo': formato_salvo,
+        'curvatura_salva': curvatura_salva,
         'formato_inicial': formato_inicial,
+        'curvatura_inicial': curvatura_inicial,
+        'referencias': referencias_filtradas,
+        'formato_filtro': formato_filtro,
+        'curvatura_filtro': curvatura_filtro,
+        'modo_filtro': modo_filtro,
+        'referencias_catalogo_json': referencias_catalogo_json,
         'servicos_catalogo_json': servicos_catalogo_json,
     }
     return render(request, 'usuarios/visagismo_ia.html', context)
+
+
+def _chamar_gemini_imagem(api_key, prompt, cliente_bytes, cliente_mime, ref_bytes=None, ref_mime=None):
+    """Chama a API REST do Gemini para edição multimodal de imagem e retorna data URI ou None."""
+    parts = [
+        {
+            'inline_data': {
+                'mime_type': cliente_mime,
+                'data': base64.b64encode(cliente_bytes).decode('ascii'),
+            }
+        }
+    ]
+    if ref_bytes and ref_mime:
+        parts.append(
+            {
+                'inline_data': {
+                    'mime_type': ref_mime,
+                    'data': base64.b64encode(ref_bytes).decode('ascii'),
+                }
+            }
+        )
+    parts.append({'text': prompt})
+
+    payload = json.dumps({
+        'contents': [{'parts': parts}],
+        'generationConfig': {
+            'responseModalities': ['TEXT', 'IMAGE'],
+        },
+    }).encode('utf-8')
+
+    modelos = ['gemini-2.5-flash-image', 'gemini-2.0-flash-exp-image-generation']
+    for modelo in modelos:
+        endpoint = (
+            f'https://generativelanguage.googleapis.com/v1beta/models/'
+            f'{modelo}:generateContent?key={api_key}'
+        )
+        req = urllib.request.Request(
+            endpoint,
+            data=payload,
+            headers={'Content-Type': 'application/json'},
+            method='POST',
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                data = json.loads(resp.read().decode('utf-8'))
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode('utf-8', errors='ignore')
+            logger.warning(
+                'Gemini image API HTTPError %s (%s): %s',
+                e.code,
+                modelo,
+                err_body,
+            )
+            continue
+        except (urllib.error.URLError, TimeoutError, ValueError) as e:
+            logger.warning('Gemini image API error (%s): %s', modelo, e)
+            continue
+
+        for candidate in data.get('candidates', []):
+            content = candidate.get('content', {})
+            for part in content.get('parts', []):
+                inline = part.get('inlineData') or part.get('inline_data')
+                if inline and inline.get('data'):
+                    mime = inline.get('mimeType') or inline.get('mime_type') or 'image/png'
+                    return f"data:{mime};base64,{inline['data']}"
+    return None
+
+
+def _chamar_gemini_consultoria(
+    api_key,
+    formato_label,
+    curvatura_label,
+    corte_titulo,
+    servico_nome,
+    cliente_bytes,
+    cliente_mime,
+    ref_bytes=None,
+    ref_mime=None,
+):
+    """Consultoria multimodal gratuita (gemini-3.5-flash-lite) gerando parecer técnico de visagismo."""
+    prompt_consultoria = (
+        'Você é um visagista e barbeiro especialista da barbearia NewStyle. '
+        'Analise a foto do cliente enviada e elabore um parecer técnico objetivo em português do Brasil '
+        'avaliando como o estilo escolhido harmoniza com o rosto e a textura capilar do cliente.\n'
+        f'- Formato de rosto selecionado: {formato_label}\n'
+        f'- Curvatura capilar: {curvatura_label}\n'
+        f'- Corte de referência escolhido: {corte_titulo}\n'
+        f'- Serviço NewStyle: {servico_nome}\n'
+        'Estruture em 3 tópicos curtos: 1) Análise de Proporções Faciais; '
+        '2) Adaptação do Corte & Barba; 3) Dica de Finalização para o Barbeiro e Cliente.'
+    )
+
+    parts = [
+        {
+            'inline_data': {
+                'mime_type': cliente_mime,
+                'data': base64.b64encode(cliente_bytes).decode('ascii'),
+            }
+        }
+    ]
+    if ref_bytes and ref_mime:
+        parts.append(
+            {
+                'inline_data': {
+                    'mime_type': ref_mime,
+                    'data': base64.b64encode(ref_bytes).decode('ascii'),
+                }
+            }
+        )
+    parts.append({'text': prompt_consultoria})
+
+    payload = json.dumps({
+        'contents': [{'parts': parts}],
+    }).encode('utf-8')
+
+    endpoint = (
+        f'https://generativelanguage.googleapis.com/v1beta/models/'
+        f'gemini-3.5-flash-lite:generateContent?key={api_key}'
+    )
+    req = urllib.request.Request(
+        endpoint,
+        data=payload,
+        headers={'Content-Type': 'application/json'},
+        method='POST',
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode('utf-8', errors='ignore')
+        logger.warning(
+            'Gemini consultoria API HTTPError %s (gemini-3.5-flash-lite): %s',
+            e.code,
+            err_body,
+        )
+        return None
+    except (urllib.error.URLError, TimeoutError, ValueError) as e:
+        logger.warning('Gemini consultoria API error (gemini-3.5-flash-lite): %s', e)
+        return None
+
+    textos = []
+    for candidate in data.get('candidates', []):
+        content = candidate.get('content', {})
+        for part in content.get('parts', []):
+            if part.get('text'):
+                textos.append(part['text'].strip())
+    return '\n\n'.join(textos).strip() or None
+
+
+@require_POST
+def simular_provador_ia(request):
+    """Endpoint POST do Provador Virtual (Gemini API com fallback local seguro)."""
+    foto_upload = request.FILES.get('foto_cliente')
+    usar_foto_perfil = request.POST.get('usar_foto_perfil') == '1'
+
+    cliente_bytes = None
+    cliente_mime = 'image/jpeg'
+
+    if foto_upload is not None:
+        cliente_bytes = foto_upload.read()
+        cliente_mime = getattr(foto_upload, 'content_type', None) or 'image/jpeg'
+    elif usar_foto_perfil and request.user.is_authenticated:
+        cliente = getattr(request.user, 'cliente', None)
+        if cliente and cliente.foto:
+            try:
+                with cliente.foto.open('rb') as f:
+                    cliente_bytes = f.read()
+                ext = os.path.splitext(cliente.foto.name)[1].lower()
+                cliente_mime = 'image/png' if ext == '.png' else 'image/jpeg'
+            except OSError:
+                cliente_bytes = None
+
+    if not cliente_bytes:
+        return JsonResponse(
+            {
+                'ok': False,
+                'erro': 'Envie ou capture uma foto do rosto antes de simular o corte.',
+            },
+            status=400,
+        )
+
+    formato_codigo = request.POST.get('formato_rosto', 'oval').strip().lower()
+    curvatura_codigo = request.POST.get('curvatura_cabelo', '2B').strip().upper()
+    referencia_id = request.POST.get('referencia_id')
+    servico_id = request.POST.get('servico_id')
+
+    formato_label = dict(Cliente.FORMATO_ROSTO_CHOICES).get(formato_codigo, 'Oval')
+    curvatura_label = dict(Cliente.CURVATURA_CHOICES).get(curvatura_codigo, '2B — Ondulado Definido')
+
+    referencia = None
+    if referencia_id:
+        referencia = (
+            ReferenciaCorte.objects.filter(pk=referencia_id, ativo=True)
+            .select_related('servico')
+            .first()
+        )
+
+    servico = None
+    if servico_id:
+        servico = Servico.objects.filter(pk=servico_id, ativo=True).first()
+    elif referencia and referencia.servico:
+        servico = referencia.servico
+
+    partes_prompt = [
+        'Realistic barbershop virtual hair and beard try-on.',
+        'Keep the person exact facial features, eyes, skin tone, expression, and background unchanged.',
+    ]
+    if referencia:
+        partes_prompt.append(f'Target haircut style: {referencia.titulo}. {referencia.descricao}')
+    if servico and servico.prompt_ia:
+        partes_prompt.append(f'Service technical styling: {servico.prompt_ia}')
+    elif servico:
+        partes_prompt.append(f'Service style: {servico.nome}.')
+    partes_prompt.append(f'Client face shape: {formato_label}. Hair curvature: {curvatura_label}.')
+    prompt_utilizado = ' '.join(partes_prompt).strip()
+
+    api_key = (
+        os.environ.get('GEMINI_API_KEY')
+        or getattr(settings, 'GEMINI_API_KEY', '')
+        or ''
+    ).strip()
+
+    if api_key:
+        ref_bytes = None
+        ref_mime = None
+        if referencia and referencia.imagem:
+            try:
+                with referencia.imagem.open('rb') as rf:
+                    ref_bytes = rf.read()
+                ref_ext = os.path.splitext(referencia.imagem.name)[1].lower()
+                ref_mime = 'image/png' if ref_ext == '.png' else 'image/jpeg'
+            except OSError:
+                ref_bytes = None
+
+        # Chamada direta ao modelo multimodal gratuito (gemini-3.5-flash-lite)
+        parecer_ia = _chamar_gemini_consultoria(
+            api_key=api_key,
+            formato_label=formato_label,
+            curvatura_label=curvatura_label,
+            corte_titulo=referencia.titulo if referencia else (servico.nome if servico else 'Corte Personalizado'),
+            servico_nome=servico.nome if servico else 'Consultoria de Visagismo',
+            cliente_bytes=cliente_bytes,
+            cliente_mime=cliente_mime,
+            ref_bytes=ref_bytes,
+            ref_mime=ref_mime,
+        )
+        if parecer_ia:
+            return JsonResponse({
+                'ok': True,
+                'modo': 'consultoria_ia',
+                'parecer_ia': parecer_ia,
+                'mensagem': (
+                    'Consultoria técnica personalizada gerada pela IA Gemini (gemini-3.5-flash-lite) '
+                    'com base na sua foto e no corte selecionado.'
+                ),
+                'prompt_utilizado': prompt_utilizado,
+            })
+
+        return JsonResponse({
+            'ok': True,
+            'modo': 'simulacao_assistida',
+            'mensagem': (
+                'Não foi possível processar a análise na API Gemini neste momento. '
+                'Exibindo comparador assistido com o corte de referência selecionado.'
+            ),
+            'prompt_utilizado': prompt_utilizado,
+        })
+
+    return JsonResponse({
+        'ok': True,
+        'modo': 'simulacao_assistida',
+        'mensagem': (
+            'Modo demonstração local ativo — configure GEMINI_API_KEY no .env '
+            'para renderização neural completa.'
+        ),
+        'prompt_utilizado': prompt_utilizado,
+    })
 
 
 def login_view(request):
@@ -233,6 +661,7 @@ def cadastro_view(request):
 def perfil_view(request):
     """Renderiza a página de perfil do usuário autenticado e seu saldo de XP."""
     cliente = getattr(request.user, 'cliente', None)
+    barbeiro = getattr(request.user, 'barbeiro', None)
     resgates = (
         Resgate.objects.filter(cliente=cliente)
         .select_related('recompensa')
@@ -249,6 +678,7 @@ def perfil_view(request):
 
     context = {
         'cliente': cliente,
+        'barbeiro': barbeiro,
         'resgates': resgates,
         'movimentacoes': movimentacoes,
         'total_agendamentos': total_agendamentos,
@@ -282,6 +712,7 @@ def editar_perfil_view(request):
     context = {
         'form': form,
         'cliente': getattr(request.user, 'cliente', None),
+        'barbeiro': getattr(request.user, 'barbeiro', None),
     }
     return render(request, 'usuarios/editar_perfil.html', context)
 
@@ -292,7 +723,7 @@ def lista_usuarios_view(request):
     q = request.GET.get('q', '').strip()
     perfil_filtro = request.GET.get('perfil', '').strip()
 
-    usuarios = Usuario.objects.select_related('cliente').order_by('-date_joined')
+    usuarios = Usuario.objects.select_related('cliente', 'barbeiro').order_by('-date_joined')
     if q:
         usuarios = usuarios.filter(
             Q(nome__icontains=q)
@@ -321,10 +752,11 @@ def lista_usuarios_view(request):
 def detalhe_usuario_view(request, pk):
     """Exibe os detalhes completos de um usuário e seu histórico (acesso admin)."""
     usuario_alvo = get_object_or_404(
-        Usuario.objects.select_related('cliente'),
+        Usuario.objects.select_related('cliente', 'barbeiro'),
         pk=pk,
     )
     cliente = getattr(usuario_alvo, 'cliente', None)
+    barbeiro = getattr(usuario_alvo, 'barbeiro', None)
 
     if cliente is not None:
         agendamentos = (
@@ -350,6 +782,7 @@ def detalhe_usuario_view(request, pk):
     context = {
         'usuario_alvo': usuario_alvo,
         'cliente': cliente,
+        'barbeiro': barbeiro,
         'agendamentos': agendamentos,
         'resgates': resgates,
         'movimentacoes': movimentacoes,
