@@ -3,6 +3,126 @@
 
 {% block title %}Agendar Horário | NewStyle{% endblock %}
 
+{% block extra_css %}
+<style>
+    .agendamento-intro {
+        max-width: 700px;
+        margin: 0 auto 38px;
+    }
+    .agendamento-card {
+        padding: 38px 42px;
+        background: #fff;
+        border: 1px solid #eee !important;
+        border-top: 3px solid #d19f68 !important;
+        border-radius: 4px;
+        box-shadow: 0 12px 35px rgba(29, 36, 52, 0.08);
+    }
+    .agendamento-card label,
+    .agendamento-card legend {
+        display: block;
+        margin-bottom: 9px;
+        color: #1d2434;
+        font-weight: 600;
+    }
+    .agendamento-card .form-control {
+        min-height: 48px;
+        border: 1px solid #e4e6eb;
+        border-radius: 3px;
+        color: #1d2434;
+        background-color: #fff;
+    }
+    .agendamento-card textarea.form-control {
+        min-height: 105px;
+        resize: vertical;
+    }
+    .agendamento-card .form-control:focus {
+        border-color: #d19f68;
+        box-shadow: 0 0 0 3px rgba(209, 159, 104, 0.16);
+    }
+    .agendamento-services {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .agendamento-services ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .agendamento-services > div,
+    .agendamento-services li {
+        margin: 0 0 10px;
+        padding: 0;
+    }
+    .agendamento-services label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        padding: 13px 15px;
+        border: 1px solid #e4e6eb;
+        border-radius: 3px;
+        background: #fff;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .agendamento-services input {
+        accent-color: #d19f68;
+    }
+    .agendamento-card .errorlist {
+        margin: 7px 0 0;
+        padding: 0;
+        color: #b02a37;
+        list-style: none;
+        font-size: 13px;
+    }
+    .agendamento-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 28px;
+    }
+    .agendamento-shortcuts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .agendamento-shortcut {
+        display: inline-block;
+        padding: 12px 17px;
+        border: 1px solid #1d2434;
+        border-radius: 3px;
+        color: #1d2434 !important;
+        font-family: "Oswald", sans-serif;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        transition: all 0.2s ease;
+    }
+    .agendamento-shortcut:hover {
+        color: #fff !important;
+        background: #1d2434;
+    }
+    @media (max-width: 575px) {
+        .agendamento-card {
+            padding: 26px 20px;
+        }
+        .agendamento-actions,
+        .agendamento-shortcuts {
+            align-items: stretch;
+            flex-direction: column;
+        }
+        .agendamento-actions .btn,
+        .agendamento-shortcut {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <!--? Hero Start -->
 <div class="slider-area2">
@@ -24,11 +144,12 @@
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-8">
-                <div class="section-tittle text-center mb-50">
+                <div class="section-tittle text-center agendamento-intro">
                     <span>Agendamento Inteligente</span>
                     <h2>Reserve seu horário na NewStyle</h2>
+                    <p>Escolha seu barbeiro, os serviços e o melhor horário para você.</p>
                 </div>
-                <div class="p-4 border bg-light">
+                <div class="agendamento-card">
                     {% if not barbeiros or not servicos %}
                     <div class="alert alert-warning" role="alert">
                         Não há barbeiros ou serviços ativos para agendar no momento.
@@ -41,19 +162,19 @@
                             {{ form.non_field_errors }}
                         </div>
                         {% endif %}
-                        <div class="form-group mb-3">
+                        <div class="form-group mb-4">
                             {{ form.barbeiro.label_tag }}
                             {{ form.barbeiro }}
                             {{ form.barbeiro.errors }}
                         </div>
-                        <div class="form-group mb-3">
+                        <div class="form-group mb-4">
                             {{ form.data_hora_inicio.label_tag }}
                             {{ form.data_hora_inicio }}
                             {{ form.data_hora_inicio.errors }}
                         </div>
-                        <fieldset class="form-group mb-3">
+                        <fieldset class="form-group mb-4">
                             <legend class="h6">{{ form.servicos.label }}</legend>
-                            {{ form.servicos }}
+                            <div class="agendamento-services">{{ form.servicos }}</div>
                             {{ form.servicos.errors }}
                         </fieldset>
                         <div class="form-group mb-4">
@@ -61,14 +182,16 @@
                             {{ form.observacao }}
                             {{ form.observacao.errors }}
                         </div>
-                        <button type="submit" class="btn" {% if not barbeiros or not servicos %}disabled{% endif %}>
-                            Confirmar Agendamento
-                        </button>
+                        <div class="agendamento-actions">
+                            <button type="submit" class="btn" {% if not barbeiros or not servicos %}disabled{% endif %}>
+                                Confirmar Agendamento
+                            </button>
+                            <div class="agendamento-shortcuts">
+                                <a href="{% url 'lista_servicos' %}" class="agendamento-shortcut">Ver Serviços</a>
+                                <a href="{% url 'meus_agendamentos' %}" class="agendamento-shortcut">Meus Agendamentos</a>
+                            </div>
+                        </div>
                     </form>
-                    <div class="d-flex flex-wrap justify-content-between align-items-center">
-                        <a href="{% url 'lista_servicos' %}" class="btn mb-2">Ver Serviços</a>
-                        <a href="{% url 'meus_agendamentos' %}" class="btn mb-2">Meus Agendamentos</a>
-                    </div>
                 </div>
             </div>
         </div>
