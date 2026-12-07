@@ -36,6 +36,39 @@
         font-size: 46px;
         font-weight: 600;
     }
+    .service-area.home-servicos .services-caption .service-icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        margin: 0 auto 24px;
+    }
+    .service-area.home-servicos .services-caption .service-icon::before {
+        content: none !important;
+        display: none !important;
+    }
+    .service-area.home-servicos .services-caption .service-icon a {
+        display: inline-block;
+        margin: 0 auto;
+    }
+    .service-area.home-servicos .services-caption .service-icon i {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        border-radius: 8px;
+    }
+    .service-area.home-servicos .home-servico-img {
+        width: 200px;
+        height: 200px;
+        max-width: 100%;
+        object-fit: cover;
+        object-position: center;
+        border-radius: 8px;
+        border: 2px solid #d19f68;
+        display: block;
+        margin: 0 auto;
+    }
 </style>
 {% endblock %}
 
@@ -115,7 +148,7 @@
         </section>
         <!-- About Area End -->
         <!-- Services Area Start -->
-        <section class="service-area pb-170">
+        <section class="service-area pb-170 home-servicos">
             <div class="container">
                 <!-- Section Tittle -->
                 <div class="row d-flex justify-content-center">
@@ -133,7 +166,9 @@
                         <div class="services-caption {% if forloop.counter == 2 %}active {% endif %}text-center mb-30">
                             <div class="service-icon">
                                 {% if servico.imagem_exemplo %}
-                                    <img src="{{ servico.imagem_exemplo.url }}" alt="{{ servico.nome }}" style="width:72px;height:72px;object-fit:cover;border-radius:50%;">
+                                    <a href="{% url 'detalhe_servico' servico.pk %}">
+                                        <img src="{{ servico.imagem_exemplo.url }}" alt="{{ servico.nome }}" class="home-servico-img">
+                                    </a>
                                 {% else %}
                                     <i class="{% if forloop.counter == 1 %}flaticon-healthcare-and-medical{% elif forloop.counter == 2 %}flaticon-fitness{% else %}flaticon-clock{% endif %}"></i>
                                 {% endif %}

@@ -7,14 +7,69 @@
 
 {% block extra_css %}
 <style>
+    .service-area.servicos-catalogo .services-caption {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        padding: 36px 28px 32px;
+        margin-bottom: 0;
+    }
+    .service-area.servicos-catalogo .services-caption .service-icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        margin: 0 auto 24px;
+    }
+    /* Remove os pontos laranjas (dot.png) do tema que ficavam sobre a imagem */
+    .service-area.servicos-catalogo .services-caption .service-icon::before {
+        content: none !important;
+        display: none !important;
+    }
+    .service-area.servicos-catalogo .services-caption .service-icon a {
+        display: inline-block;
+        margin: 0 auto;
+    }
+    .service-area.servicos-catalogo .services-caption .service-icon i {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        border-radius: 8px;
+    }
+    .service-area.servicos-catalogo .servico-img-quadrada {
+        width: 220px;
+        height: 220px;
+        max-width: 100%;
+        object-fit: cover;
+        object-position: center;
+        border-radius: 8px;
+        border: 2px solid #d19f68;
+        display: block;
+        margin: 0 auto;
+    }
+    .service-area.servicos-catalogo .service-cap {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+    }
+    .service-area.servicos-catalogo .service-cap h4 a {
+        margin-bottom: 14px;
+    }
+    .service-area.servicos-catalogo .servico-card-footer {
+        margin-top: auto;
+        padding-top: 12px;
+    }
     .servico-card-inativo {
         opacity: 0.85;
         border: 1px dashed #adb5bd;
     }
     .servico-badge-inativo {
         position: absolute;
-        top: 16px;
-        right: 16px;
+        top: 14px;
+        right: 14px;
+        z-index: 2;
         font-size: 12px;
         letter-spacing: 0.5px;
         padding: 6px 10px;
@@ -82,7 +137,7 @@
 <!-- Hero End -->
 
 <!--? Services Area Start -->
-<section class="service-area section-padding30">
+<section class="service-area section-padding30 servicos-catalogo">
     <div class="container">
         {% if messages %}
         <div class="row justify-content-center mb-4">
@@ -118,14 +173,16 @@
 
         <div class="row">
             {% for servico in servicos %}
-            <div class="col-xl-4 col-lg-4 col-md-6">
-                <div class="services-caption position-relative {% if forloop.counter == 2 %}active {% endif %}{% if not servico.ativo %}servico-card-inativo {% endif %}text-center mb-30">
+            <div class="col-xl-4 col-lg-4 col-md-6 d-flex mb-4">
+                <div class="services-caption position-relative {% if forloop.counter == 2 %}active {% endif %}{% if not servico.ativo %}servico-card-inativo {% endif %}text-center">
                     {% if not servico.ativo %}
                         <span class="badge badge-secondary servico-badge-inativo">Inativo</span>
                     {% endif %}
                     <div class="service-icon">
                         {% if servico.imagem_exemplo %}
-                            <img src="{{ servico.imagem_exemplo.url }}" alt="{{ servico.nome }}" style="width:84px;height:84px;object-fit:cover;border-radius:50%;">
+                            <a href="{% url 'detalhe_servico' servico.pk %}">
+                                <img src="{{ servico.imagem_exemplo.url }}" alt="{{ servico.nome }}" class="servico-img-quadrada">
+                            </a>
                         {% else %}
                             <i class="{% if forloop.counter|divisibleby:3 %}flaticon-clock{% elif forloop.counter|divisibleby:2 %}flaticon-fitness{% else %}flaticon-healthcare-and-medical{% endif %}"></i>
                         {% endif %}
@@ -133,23 +190,25 @@
                     <div class="service-cap">
                         <h4><a href="{% url 'detalhe_servico' servico.pk %}">{{ servico.nome }}</a></h4>
                         <p>{{ servico.descricao }}</p>
-                        <p class="mt-2 font-weight-bold">R$ {{ servico.preco }} • {{ servico.duracao_min }} min • +{{ servico.xp_gerado }} XP</p>
-                        {% if servico.ativo %}
-                            <a href="{% url 'criar_agendamento' %}" class="btn mt-3">Agendar</a>
-                        {% else %}
-                            <a href="{% url 'detalhe_servico' servico.pk %}" class="btn mt-3">Ver Detalhes</a>
-                        {% endif %}
-
-                        {% if is_admin %}
-                        <div class="servico-admin-actions">
-                            <a href="{% url 'editar_servico' servico.pk %}" class="servico-admin-btn servico-admin-btn-edit">Editar</a>
+                        <div class="servico-card-footer">
+                            <p class="mt-2 font-weight-bold">R$ {{ servico.preco }} • {{ servico.duracao_min }} min • +{{ servico.xp_gerado }} XP</p>
                             {% if servico.ativo %}
-                                <a href="{% url 'excluir_servico' servico.pk %}" class="servico-admin-btn servico-admin-btn-delete">Excluir</a>
+                                <a href="{% url 'criar_agendamento' %}" class="btn mt-3">Agendar</a>
                             {% else %}
-                                <span class="servico-admin-btn servico-admin-btn-disabled">Desativado</span>
+                                <a href="{% url 'detalhe_servico' servico.pk %}" class="btn mt-3">Ver Detalhes</a>
+                            {% endif %}
+
+                            {% if is_admin %}
+                            <div class="servico-admin-actions">
+                                <a href="{% url 'editar_servico' servico.pk %}" class="servico-admin-btn servico-admin-btn-edit">Editar</a>
+                                {% if servico.ativo %}
+                                    <a href="{% url 'excluir_servico' servico.pk %}" class="servico-admin-btn servico-admin-btn-delete">Excluir</a>
+                                {% else %}
+                                    <span class="servico-admin-btn servico-admin-btn-disabled">Desativado</span>
+                                {% endif %}
+                            </div>
                             {% endif %}
                         </div>
-                        {% endif %}
                     </div>
                 </div>
             </div>
