@@ -206,6 +206,14 @@ class EditarPerfilClienteForm(forms.Form):
             'class': 'form-control',
         }),
     )
+    curvatura_cabelo = forms.ChoiceField(
+        label='Curvatura do cabelo (1 a 4C)',
+        required=False,
+        choices=[('', 'Ainda não definida')] + list(Cliente.CURVATURA_CHOICES),
+        widget=forms.Select(attrs={
+            'class': 'form-control',
+        }),
+    )
     foto = forms.ImageField(
         label='Foto de perfil (opcional)',
         required=False,
@@ -226,6 +234,7 @@ class EditarPerfilClienteForm(forms.Form):
             if cliente is not None:
                 initial.setdefault('data_nascimento', cliente.data_nascimento)
                 initial.setdefault('formato_rosto', cliente.formato_rosto or '')
+                initial.setdefault('curvatura_cabelo', cliente.curvatura_cabelo or '')
                 initial.setdefault('foto', cliente.foto or None)
         super().__init__(*args, **kwargs)
 
@@ -258,6 +267,11 @@ class EditarPerfilClienteForm(forms.Form):
         formato = self.cleaned_data.get('formato_rosto', '').strip()
         return formato or None
 
+    def clean_curvatura_cabelo(self):
+        """Converte string vazia em None."""
+        curvatura = self.cleaned_data.get('curvatura_cabelo', '').strip()
+        return curvatura or None
+
     def save(self):
         """Atualiza Usuario e Cliente (criando o Cliente se necessário) atomicamente."""
         with transaction.atomic():
@@ -272,6 +286,7 @@ class EditarPerfilClienteForm(forms.Form):
             )
             cliente.data_nascimento = self.cleaned_data.get('data_nascimento')
             cliente.formato_rosto = self.cleaned_data.get('formato_rosto')
+            cliente.curvatura_cabelo = self.cleaned_data.get('curvatura_cabelo')
 
             foto = self.cleaned_data.get('foto')
             if foto is False:
@@ -394,6 +409,14 @@ class AdminUsuarioClienteForm(forms.Form):
             'class': 'form-control',
         }),
     )
+    curvatura_cabelo = forms.ChoiceField(
+        label='Curvatura do cabelo (1 a 4C)',
+        required=False,
+        choices=[('', 'Não informada')] + list(Cliente.CURVATURA_CHOICES),
+        widget=forms.Select(attrs={
+            'class': 'form-control',
+        }),
+    )
     foto = forms.ImageField(
         label='Foto de perfil (opcional)',
         required=False,
@@ -418,6 +441,7 @@ class AdminUsuarioClienteForm(forms.Form):
                 initial.setdefault('saldo_xp', cliente.saldo_xp)
                 initial.setdefault('nivel', cliente.nivel)
                 initial.setdefault('formato_rosto', cliente.formato_rosto or '')
+                initial.setdefault('curvatura_cabelo', cliente.curvatura_cabelo or '')
                 initial.setdefault('foto', cliente.foto or None)
 
         super().__init__(*args, **kwargs)
@@ -465,6 +489,11 @@ class AdminUsuarioClienteForm(forms.Form):
         """Converte string vazia em None."""
         formato = self.cleaned_data.get('formato_rosto', '').strip()
         return formato or None
+
+    def clean_curvatura_cabelo(self):
+        """Converte string vazia em None."""
+        curvatura = self.cleaned_data.get('curvatura_cabelo', '').strip()
+        return curvatura or None
 
     def clean_password(self):
         """Valida a senha com os validadores do Django quando informada."""
@@ -534,6 +563,7 @@ class AdminUsuarioClienteForm(forms.Form):
                 cliente.saldo_xp = self.cleaned_data.get('saldo_xp', 0)
                 cliente.nivel = self.cleaned_data.get('nivel') or 'bronze'
                 cliente.formato_rosto = self.cleaned_data.get('formato_rosto')
+                cliente.curvatura_cabelo = self.cleaned_data.get('curvatura_cabelo')
 
                 foto = self.cleaned_data.get('foto')
                 if foto is False:

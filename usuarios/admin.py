@@ -3,7 +3,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Cliente, Usuario
+from .models import Cliente, ReferenciaCorte, Usuario
 
 
 @admin.register(Usuario)
@@ -27,10 +27,23 @@ class UsuarioAdmin(UserAdmin):
 class ClienteAdmin(admin.ModelAdmin):
     """Admin de clientes com filtro por nível e busca por nome/e-mail."""
 
-    list_display = ('usuario', 'nivel', 'saldo_xp', 'formato_rosto')
-    list_filter = ('nivel', 'formato_rosto')
+    list_display = ('usuario', 'nivel', 'saldo_xp', 'formato_rosto', 'curvatura_cabelo')
+    list_filter = ('nivel', 'formato_rosto', 'curvatura_cabelo')
     search_fields = ('usuario__nome', 'usuario__email', 'usuario__username')
 
     def get_queryset(self, request):
         """Carrega o usuário relacionado em uma única consulta."""
         return super().get_queryset(request).select_related('usuario')
+
+
+@admin.register(ReferenciaCorte)
+class ReferenciaCorteAdmin(admin.ModelAdmin):
+    """Admin para gerenciar fotos e referências visuais de cortes de visagismo."""
+
+    list_display = ('titulo', 'formato_rosto', 'curvatura_cabelo', 'servico', 'ativo')
+    list_filter = ('formato_rosto', 'curvatura_cabelo', 'ativo')
+    search_fields = ('titulo', 'descricao', 'servico__nome')
+
+    def get_queryset(self, request):
+        """Otimiza a listagem carregando o serviço vinculado."""
+        return super().get_queryset(request).select_related('servico')

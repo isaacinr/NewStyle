@@ -1,6 +1,10 @@
 from datetime import timedelta
 from decimal import Decimal
+from pathlib import Path
+import re
 
+from django.conf import settings
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
@@ -8,11 +12,105 @@ from django.utils import timezone
 from agendamentos.models import Agendamento, ItemAgendamento
 from fidelidade.models import MovimentacaoXP, Recompensa, Resgate
 from servicos.models import Barbeiro, BarbeiroEspecialidade, Especialidade, Servico
-from usuarios.models import Cliente, Usuario
+from usuarios.models import Cliente, ReferenciaCorte, Usuario
 
 
 class Command(BaseCommand):
     help = 'Popula o banco de dados SQLite com dados iniciais realistas da barbearia NewStyle.'
+
+    EXTENSOES_IMAGEM = {'.jpg', '.jpeg', '.png', '.webp'}
+
+    @staticmethod
+    def _slug_para_titulo(slug):
+        palavras = [p for p in re.split(r'[-_]+', slug.strip()) if p]
+        return ' '.join(p.capitalize() for p in palavras)
+
+    @staticmethod
+    def _selecionar_servico_compativel(slug, servicos):
+        if not servicos:
+            return None
+        s_lower = slug.lower()
+        regras = [
+            (('combo',), ('combo',)),
+            (('barba', 'barboterapia'), ('barboterapia', 'combo')),
+            (('degrade', 'fade', 'undercut', 'taper', 'navalh'), ('degrad',)),
+            (('hidrat',), ('hidrata',)),
+            (('sobrancelha',), ('sobrancelha',)),
+            (('social', 'executivo', 'classico'), ('social',)),
+        ]
+        for gatilhos, alvos in regras:
+            if any(g in s_lower for g in gatilhos):
+                for srv in servicos:
+                    if any(a in srv.nome.lower() for a in alvos):
+                        return srv
+        return servicos[0]
+
+    def _buscar_imagem_por_slug(self, pasta, slug):
+        """Procura <slug>.(jpg|jpeg|png|webp) dentro de uma pasta estática."""
+        if not pasta.exists():
+            return None
+        for ext in ('.jpg', '.jpeg', '.png', '.webp'):
+            candidato = pasta / f'{slug}{ext}'
+            if candidato.is_file():
+                return candidato
+        return None
+
+    def importar_referencias_pasta(self, servicos, referencias_dir=None):
+        """Importa imagens de static/img/referencias/ seguindo <formato><curvatura><slug>.ext."""
+        pasta = Path(referencias_dir) if referencias_dir else Path(settings.BASE_DIR) / 'static' / 'img' / 'referencias'
+        if not pasta.exists():
+            return 0
+
+        formatos_validos = dict(Cliente.FORMATO_ROSTO_CHOICES)
+        curvaturas_validas = dict(Cliente.CURVATURA_CHOICES)
+        importadas = 0
+
+        for arquivo in sorted(pasta.iterdir()):
+            if not arquivo.is_file() or arquivo.suffix.lower() not in self.EXTENSOES_IMAGEM:
+                continue
+
+            partes = arquivo.stem.split('_', 2)
+            if len(partes) != 3:
+                continue
+
+            formato = partes[0].strip().lower()
+            curvatura = partes[1].strip().upper()
+            slug = partes[2].strip()
+
+            if formato not in formatos_validos or curvatura not in curvaturas_validas or not slug:
+                continue
+
+            titulo = self._slug_para_titulo(slug)
+            if not titulo:
+                continue
+
+            servico_compativel = self._selecionar_servico_compativel(slug, servicos)
+            descricao = (
+                f'Referência visual "{titulo}" indicada para rosto '
+                f'{formatos_validos[formato]} e curvatura {curvaturas_validas[curvatura]}.'
+            )
+
+            ref, _ = ReferenciaCorte.objects.update_or_create(
+                titulo=titulo,
+                defaults={
+                    'formato_rosto': formato,
+                    'curvatura_cabelo': curvatura,
+                    'descricao': descricao,
+                    'servico': servico_compativel,
+                    'ativo': True,
+                },
+            )
+
+            nome_destino = f'ref_{arquivo.name}'
+            if not ref.imagem or not ref.imagem.name.endswith(nome_destino):
+                ref.imagem.save(
+                    nome_destino,
+                    ContentFile(arquivo.read_bytes()),
+                    save=True,
+                )
+            importadas += 1
+
+        return importadas
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -43,6 +141,7 @@ class Command(BaseCommand):
                 'saldo_xp': 350,
                 'nivel': 'prata',
                 'formato_rosto': 'oval',
+                'curvatura_cabelo': '2B',
             },
             {
                 'username': 'cliente2',
@@ -53,6 +152,7 @@ class Command(BaseCommand):
                 'saldo_xp': 120,
                 'nivel': 'bronze',
                 'formato_rosto': 'quadrado',
+                'curvatura_cabelo': '1',
             },
         ]
 
@@ -77,8 +177,12 @@ class Command(BaseCommand):
                     'saldo_xp': dados['saldo_xp'],
                     'nivel': dados['nivel'],
                     'formato_rosto': dados['formato_rosto'],
+                    'curvatura_cabelo': dados['curvatura_cabelo'],
                 },
             )
+            if not cliente.curvatura_cabelo and dados.get('curvatura_cabelo'):
+                cliente.curvatura_cabelo = dados['curvatura_cabelo']
+                cliente.save(update_fields=['curvatura_cabelo'])
             clientes.append(cliente)
 
         # 3. Especialidades e Barbeiros
@@ -156,9 +260,10 @@ class Command(BaseCommand):
             )
             barbeiros.append(barbeiro)
 
-        # 4. Serviços
+        # 4. Serviços (com importação automática de static/img/servicos/<slug>.ext)
         servicos_dados = [
             {
+                'slug': 'corte-social',
                 'nome': 'Corte Social',
                 'descricao': 'Corte clássico e versátil na tesoura e máquina, ideal para o dia a dia.',
                 'preco': Decimal('40.00'),
@@ -167,6 +272,7 @@ class Command(BaseCommand):
                 'prompt_ia': 'Classic neat side-part men haircut, clean tapered edges, natural texture, barbershop studio lighting.',
             },
             {
+                'slug': 'degrade-navalhado',
                 'nome': 'Degradê Navalhado',
                 'descricao': 'Skin fade com transição suave, topo texturizado e acabamento perfeito na navalha.',
                 'preco': Decimal('55.00'),
@@ -175,6 +281,7 @@ class Command(BaseCommand):
                 'prompt_ia': 'High skin fade haircut with textured crop top, sharp razor hairline, realistic barbershop portrait.',
             },
             {
+                'slug': 'barboterapia-completa',
                 'nome': 'Barboterapia Completa',
                 'descricao': 'Tratamento relaxante com toalha quente, esfoliação, óleos aromáticos e navalha.',
                 'preco': Decimal('50.00'),
@@ -183,6 +290,7 @@ class Command(BaseCommand):
                 'prompt_ia': 'Well-groomed sharp boxed beard trim with clean cheek lines, nourished natural shine.',
             },
             {
+                'slug': 'combo-corte-barba',
                 'nome': 'Combo Corte + Barba',
                 'descricao': 'Atendimento completo unindo corte personalizado e barboterapia com bônus de XP.',
                 'preco': Decimal('90.00'),
@@ -191,6 +299,7 @@ class Command(BaseCommand):
                 'prompt_ia': 'Mid fade men haircut paired with sculpted full beard, balanced facial proportions, modern barber style.',
             },
             {
+                'slug': 'sobrancelha-na-navalha',
                 'nome': 'Sobrancelha na Navalha',
                 'descricao': 'Alinhamento natural e limpeza dos fios para valorizar a expressão do olhar.',
                 'preco': Decimal('20.00'),
@@ -199,6 +308,7 @@ class Command(BaseCommand):
                 'prompt_ia': 'Clean natural masculine eyebrow shaping with subtle razor definition.',
             },
             {
+                'slug': 'hidratacao-capilar',
                 'nome': 'Hidratação Capilar',
                 'descricao': 'Reconstrução e nutrição profunda para fios mais macios, fortes e brilhantes.',
                 'preco': Decimal('45.00'),
@@ -208,6 +318,7 @@ class Command(BaseCommand):
             },
         ]
 
+        servicos_dir = Path(settings.BASE_DIR) / 'static' / 'img' / 'servicos'
         servicos = []
         for dados in servicos_dados:
             srv, _ = Servico.objects.get_or_create(
@@ -221,6 +332,15 @@ class Command(BaseCommand):
                     'ativo': True,
                 },
             )
+            arquivo_srv = self._buscar_imagem_por_slug(servicos_dir, dados['slug'])
+            if arquivo_srv is not None:
+                nome_destino = f'srv_{arquivo_srv.name}'
+                if not srv.imagem_exemplo or not srv.imagem_exemplo.name.endswith(nome_destino):
+                    srv.imagem_exemplo.save(
+                        nome_destino,
+                        ContentFile(arquivo_srv.read_bytes()),
+                        save=True,
+                    )
             servicos.append(srv)
 
         # 5. Recompensas
@@ -346,6 +466,114 @@ class Command(BaseCommand):
                 pontos=-recompensas[0].custo_xp,
             )
 
+        # 8. Referências Visuais de Cortes (importação dinâmica de static/img/referencias/ + fallback)
+        importadas_dinamicas = self.importar_referencias_pasta(servicos)
+
+        if importadas_dinamicas == 0:
+            referencias_dados = [
+                {
+                    'titulo': 'Executive Contour & Taper Suave',
+                    'formato_rosto': 'oval',
+                    'curvatura_cabelo': '1',
+                    'descricao': 'Corte clássico alinhado com lateral em tesoura, preservando a simetria natural do rosto oval.',
+                    'servico': servicos[0],
+                    'static_img': 'team1.png',
+                },
+                {
+                    'titulo': 'Quiff Ondulado com Mid Fade',
+                    'formato_rosto': 'oval',
+                    'curvatura_cabelo': '2B',
+                    'descricao': 'Volume frontal direcionado aproveitando as ondas 2B com degradê médio limpo.',
+                    'servico': servicos[1],
+                    'static_img': 'gallery1.png',
+                },
+                {
+                    'titulo': 'Degradê Navalhado Texturizado',
+                    'formato_rosto': 'quadrado',
+                    'curvatura_cabelo': '1',
+                    'descricao': 'Skin fade com topo texturizado na tesoura dentada para equilibrar ângulos da mandíbula.',
+                    'servico': servicos[1],
+                    'static_img': 'team2.png',
+                },
+                {
+                    'titulo': 'Side Part Ondulado Suave',
+                    'formato_rosto': 'quadrado',
+                    'curvatura_cabelo': '2A',
+                    'descricao': 'Divisão lateral elegante com movimento leve e acabamento natural nas têmporas.',
+                    'servico': servicos[0],
+                    'static_img': 'gallery2.png',
+                },
+                {
+                    'titulo': 'High Skin Fade com Cachos no Topo',
+                    'formato_rosto': 'redondo',
+                    'curvatura_cabelo': '3B',
+                    'descricao': 'Laterais bem baixas e altura nos cachos 3B para alongar visualmente o contorno facial.',
+                    'servico': servicos[3],
+                    'static_img': 'gallery3.png',
+                },
+                {
+                    'titulo': 'Pompadour Vertical & Barba Angular',
+                    'formato_rosto': 'redondo',
+                    'curvatura_cabelo': '2C',
+                    'descricao': 'Topete estruturado combinado com barba desenhada para criar linhas de definição.',
+                    'servico': servicos[3],
+                    'static_img': 'team3.png',
+                },
+                {
+                    'titulo': 'Textured Crop com Franja Lateral',
+                    'formato_rosto': 'triangular',
+                    'curvatura_cabelo': '3A',
+                    'descricao': 'Largura equilibrada no terço superior com cachos soltos para harmonizar maxilar amplo.',
+                    'servico': servicos[0],
+                    'static_img': 'gallery4.png',
+                },
+                {
+                    'titulo': 'Low Fade & Nudred Geométrico',
+                    'formato_rosto': 'triangular',
+                    'curvatura_cabelo': '4B',
+                    'descricao': 'Topo modelado com esponja nudred valorizando a textura zigue-zague e contorno navalhado.',
+                    'servico': servicos[1],
+                    'static_img': 'gallery5.png',
+                },
+                {
+                    'titulo': 'Franja em Camadas & Barba Cheia',
+                    'formato_rosto': 'diamante',
+                    'curvatura_cabelo': '3C',
+                    'descricao': 'Preenche suavemente a linha da testa e equilibra maçãs do rosto proeminentes.',
+                    'servico': servicos[3],
+                    'static_img': 'about.png',
+                },
+                {
+                    'titulo': 'Americano Clássico com Topo Alto',
+                    'formato_rosto': 'diamante',
+                    'curvatura_cabelo': '4C',
+                    'descricao': 'Taper limpo nas laterais e topo crespo denso com hidratação e acabamento preciso.',
+                    'servico': servicos[5],
+                    'static_img': 'about2.png',
+                },
+            ]
+
+            gallery_dir = Path(settings.BASE_DIR) / 'static' / 'img' / 'gallery'
+            for ref_data in referencias_dados:
+                ref, _ = ReferenciaCorte.objects.get_or_create(
+                    titulo=ref_data['titulo'],
+                    defaults={
+                        'formato_rosto': ref_data['formato_rosto'],
+                        'curvatura_cabelo': ref_data['curvatura_cabelo'],
+                        'descricao': ref_data['descricao'],
+                        'servico': ref_data['servico'],
+                        'ativo': True,
+                    },
+                )
+                if not ref.imagem:
+                    img_path = gallery_dir / ref_data['static_img']
+                    if img_path.exists():
+                        ref.imagem.save(
+                            f"seed_{ref_data['static_img']}",
+                            ContentFile(img_path.read_bytes()),
+                            save=True,
+                        )
+
         self.stdout.write(
             self.style.SUCCESS(
                 f'Banco populado com sucesso! '
@@ -353,6 +581,7 @@ class Command(BaseCommand):
                 f'Barbeiros: {Barbeiro.objects.count()} | '
                 f'Serviços: {Servico.objects.count()} | '
                 f'Recompensas: {Recompensa.objects.count()} | '
-                f'Agendamentos: {Agendamento.objects.count()}'
+                f'Agendamentos: {Agendamento.objects.count()} | '
+                f'Referências de Cortes: {ReferenciaCorte.objects.count()}'
             )
-        )
+        ) 
