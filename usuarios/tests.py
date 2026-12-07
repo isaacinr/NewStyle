@@ -1,12 +1,6 @@
-import base64
 from decimal import Decimal
 import io
-import json
-import os
-from pathlib import Path
 import tempfile
-from unittest.mock import MagicMock, patch
-import urllib.error
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -14,8 +8,7 @@ from django.urls import reverse
 from PIL import Image
 
 from servicos.models import Servico
-from .management.commands.popular_banco import Command as PopularBancoCommand
-from .models import Cliente, ReferenciaCorte, Usuario
+from .models import Cliente, Usuario
 
 
 def gerar_imagem_teste(nome='avatar.png'):
@@ -255,7 +248,6 @@ class VisagismoIATests(TestCase):
             saldo_xp=100,
             nivel='bronze',
             formato_rosto='quadrado',
-            curvatura_cabelo='2B',
         )
         self.servico_ia = Servico.objects.create(
             nome='Degradê Navalhado',
@@ -266,273 +258,56 @@ class VisagismoIATests(TestCase):
             prompt_ia='High skin fade haircut with sharp hairline.',
             ativo=True,
         )
-        self.ref_quadrado_2b = ReferenciaCorte.objects.create(
-            titulo='Degradê Navalhado Texturizado',
-            formato_rosto='quadrado',
-            curvatura_cabelo='2B',
-            descricao='Skin fade com ondas definidas no topo.',
-            servico=self.servico_ia,
-            ativo=True,
-        )
-        self.ref_oval_3b = ReferenciaCorte.objects.create(
-            titulo='Taper Cacheado Oval',
-            formato_rosto='oval',
-            curvatura_cabelo='3B',
-            descricao='Cachos médios com taper lateral.',
-            servico=self.servico_ia,
-            ativo=True,
-        )
 
-    def test_get_visagismo_renderiza_quatro_etapas_curvaturas_1_a_4c_e_servicos_ia(self):
+    def test_get_visagismo_renderiza_quatro_etapas_e_servicos_ia(self):
         response = self.client.get(reverse('visagismo_ia'))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Identificação do Formato de Rosto')
-        self.assertContains(response, 'Quadro Visual Comparativo de Curvatura do Fio (1 a 4C)')
-        self.assertContains(response, 'Catálogo de Referências Visuais de Cortes')
-        self.assertContains(response, 'Provador Virtual (IA Generativa')
+        self.assertContains(response, 'Guia de Autoanálise da Curvatura do Fio')
+        self.assertContains(response, 'Catálogo Inteligente de Indicações')
+        self.assertContains(response, 'Provador Virtual (IA)')
         self.assertContains(response, 'Degradê Navalhado')
         self.assertContains(response, 'High skin fade haircut with sharp hairline.')
-        for codigo in ['1', '2A', '2B', '2C', '3A', '3B', '3C', '4A', '4B', '4C']:
-            self.assertContains(response, f'data-hair="{codigo}"')
 
-    def test_filtragem_referencia_corte_por_rosto_e_curvatura(self):
-        resp_comb = self.client.get(
-            reverse('visagismo_ia'),
-            {'formato': 'quadrado', 'curvatura': '2B', 'modo_filtro': 'combinado'},
-        )
-        self.assertEqual(resp_comb.status_code, 200)
-        self.assertEqual(list(resp_comb.context['referencias']), [self.ref_quadrado_2b])
-
-        resp_rosto = self.client.get(
-            reverse('visagismo_ia'),
-            {'formato': 'oval', 'curvatura': '2B', 'modo_filtro': 'rosto'},
-        )
-        self.assertEqual(resp_rosto.status_code, 200)
-        self.assertEqual(list(resp_rosto.context['referencias']), [self.ref_oval_3b])
-
-        resp_curv = self.client.get(
-            reverse('visagismo_ia'),
-            {'formato': 'quadrado', 'curvatura': '3B', 'modo_filtro': 'curvatura'},
-        )
-        self.assertEqual(resp_curv.status_code, 200)
-        self.assertEqual(list(resp_curv.context['referencias']), [self.ref_oval_3b])
-
-        resp_todos = self.client.get(
-            reverse('visagismo_ia'),
-            {'formato': 'quadrado', 'curvatura': '2B', 'modo_filtro': 'todos'},
-        )
-        self.assertEqual(resp_todos.status_code, 200)
-        self.assertEqual(len(resp_todos.context['referencias']), 2)
-
-    def test_cliente_logado_pre_seleciona_formato_e_curvatura_salvos(self):
+    def test_cliente_logado_pre_seleciona_formato_rosto_salvo(self):
         self.client.force_login(self.cliente_user)
         response = self.client.get(reverse('visagismo_ia'))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Rosto no perfil: Quadrado')
-        self.assertContains(response, 'Curvatura no perfil: 2B')
+        self.assertContains(response, 'Salvo no seu perfil: Quadrado')
         self.assertContains(
             response,
             '<input type="hidden" name="formato_rosto" id="input-formato-rosto" value="quadrado">',
             html=False,
         )
-        self.assertContains(
-            response,
-            '<input type="hidden" name="curvatura_cabelo" id="input-curvatura-cabelo" value="2B">',
-            html=False,
-        )
 
-    def test_cliente_logado_salva_formato_e_curvatura_juntos_via_post(self):
+    def test_cliente_logado_salva_formato_rosto_valido_via_post(self):
         self.client.force_login(self.cliente_user)
         response = self.client.post(
             reverse('visagismo_ia'),
-            {'formato_rosto': 'diamante', 'curvatura_cabelo': '4B'},
+            {'formato_rosto': 'diamante'},
         )
 
         self.assertRedirects(response, reverse('visagismo_ia'))
         self.cliente.refresh_from_db()
         self.assertEqual(self.cliente.formato_rosto, 'diamante')
-        self.assertEqual(self.cliente.curvatura_cabelo, '4B')
 
-    def test_post_formato_ou_curvatura_invalido_nao_altera_banco(self):
+    def test_post_formato_invalido_nao_altera_banco(self):
         self.client.force_login(self.cliente_user)
         response = self.client.post(
             reverse('visagismo_ia'),
-            {'formato_rosto': 'hexagonal_invalido', 'curvatura_cabelo': '2B'},
+            {'formato_rosto': 'hexagonal_invalido'},
             follow=True,
         )
+
         self.assertRedirects(response, reverse('visagismo_ia'))
         self.cliente.refresh_from_db()
         self.assertEqual(self.cliente.formato_rosto, 'quadrado')
         self.assertContains(response, 'Formato de rosto inválido')
 
-        resp_curv_inv = self.client.post(
-            reverse('visagismo_ia'),
-            {'formato_rosto': 'oval', 'curvatura_cabelo': '9Z'},
-            follow=True,
-        )
-        self.assertRedirects(resp_curv_inv, reverse('visagismo_ia'))
-        self.cliente.refresh_from_db()
-        self.assertEqual(self.cliente.curvatura_cabelo, '2B')
-        self.assertContains(resp_curv_inv, 'Curvatura de cabelo inválida')
-
     def test_post_visagismo_anonimo_redireciona_para_login(self):
         url = reverse('visagismo_ia')
-        response = self.client.post(url, {'formato_rosto': 'oval', 'curvatura_cabelo': '1'})
+        response = self.client.post(url, {'formato_rosto': 'oval'})
 
         self.assertRedirects(response, f"{reverse('login')}?next={url}")
-
-    def test_simular_provador_ia_exige_imagem(self):
-        response = self.client.post(
-            reverse('simular_provador_ia'),
-            {'formato_rosto': 'oval', 'curvatura_cabelo': '2B'},
-        )
-        self.assertEqual(response.status_code, 400)
-        data = response.json()
-        self.assertFalse(data['ok'])
-
-    @override_settings(GEMINI_API_KEY='')
-    def test_simular_provador_ia_fallback_sem_api_key(self):
-        with patch.dict(os.environ, {'GEMINI_API_KEY': ''}, clear=False):
-            response = self.client.post(
-                reverse('simular_provador_ia'),
-                {
-                    'foto_cliente': gerar_imagem_teste('selfie.png'),
-                    'referencia_id': self.ref_quadrado_2b.pk,
-                    'servico_id': self.servico_ia.pk,
-                    'formato_rosto': 'quadrado',
-                    'curvatura_cabelo': '2B',
-                },
-            )
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertTrue(data['ok'])
-        self.assertEqual(data['modo'], 'simulacao_assistida')
-        self.assertIn('Degradê Navalhado Texturizado', data['prompt_utilizado'])
-        self.assertIn('GEMINI_API_KEY', data['mensagem'])
-
-    @override_settings(GEMINI_API_KEY='chave-teste-gemini')
-    def test_simular_provador_ia_retorna_consultoria_mockada_quando_gemini_responde(self):
-        parecer_texto = (
-            '1) Análise de Proporções Faciais: Rosto quadrado equilibrado.\n'
-            '2) Adaptação do Corte & Barba: Degradê navalhado suaviza a mandíbula.\n'
-            '3) Dica de Finalização: Use spray salino para destacar ondas 2B.'
-        )
-        payload_gemini = json.dumps({
-            'candidates': [{
-                'content': {
-                    'parts': [{'text': parecer_texto}]
-                }
-            }]
-        }).encode('utf-8')
-
-        mock_resp = MagicMock()
-        mock_resp.read.return_value = payload_gemini
-        mock_resp.__enter__.return_value = mock_resp
-        mock_resp.__exit__.return_value = False
-
-        with patch.dict(os.environ, {'GEMINI_API_KEY': 'chave-teste-gemini'}, clear=False):
-            with patch('usuarios.views.urllib.request.urlopen', return_value=mock_resp) as mocked_open:
-                response = self.client.post(
-                    reverse('simular_provador_ia'),
-                    {
-                        'foto_cliente': gerar_imagem_teste('selfie.png'),
-                        'referencia_id': self.ref_quadrado_2b.pk,
-                        'servico_id': self.servico_ia.pk,
-                        'formato_rosto': 'quadrado',
-                        'curvatura_cabelo': '2B',
-                    },
-                )
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(mocked_open.call_count, 1)
-        req_enviado = mocked_open.call_args[0][0]
-        self.assertIn('gemini-3.5-flash-lite:generateContent', req_enviado.full_url)
-        data = response.json()
-        self.assertTrue(data['ok'])
-        self.assertEqual(data['modo'], 'consultoria_ia')
-        self.assertEqual(data['parecer_ia'], parecer_texto)
-        self.assertIn('High skin fade haircut', data['prompt_utilizado'])
-
-    @override_settings(GEMINI_API_KEY='chave-teste-gemini')
-    def test_simular_provador_ia_fallback_assistido_quando_gemini_falha(self):
-        def fake_urlopen(req, timeout=25):
-            raise urllib.error.HTTPError(
-                req.full_url,
-                429,
-                'Too Many Requests',
-                {},
-                io.BytesIO(b'{"error": {"message": "Quota exceeded"}}'),
-            )
-
-        with patch.dict(os.environ, {'GEMINI_API_KEY': 'chave-teste-gemini'}, clear=False):
-            with patch('usuarios.views.urllib.request.urlopen', side_effect=fake_urlopen):
-                with self.assertLogs('usuarios.views', level='WARNING') as cm:
-                    response = self.client.post(
-                        reverse('simular_provador_ia'),
-                        {
-                            'foto_cliente': gerar_imagem_teste('selfie.png'),
-                            'referencia_id': self.ref_quadrado_2b.pk,
-                            'servico_id': self.servico_ia.pk,
-                            'formato_rosto': 'quadrado',
-                            'curvatura_cabelo': '2B',
-                        },
-                    )
-
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertTrue(data['ok'])
-        self.assertEqual(data['modo'], 'simulacao_assistida')
-        self.assertTrue(any('429' in log and 'Quota exceeded' in log for log in cm.output))
-
-    def test_importacao_dinamica_referencias_pasta(self):
-        servico_social = Servico.objects.create(
-            nome='Corte Social',
-            descricao='Corte clássico na tesoura.',
-            preco=Decimal('40.00'),
-            duracao_min=30,
-            xp_gerado=40,
-            ativo=True,
-        )
-        cmd = PopularBancoCommand()
-
-        with tempfile.TemporaryDirectory() as tmp_dir, tempfile.TemporaryDirectory() as media_dir:
-            with override_settings(MEDIA_ROOT=media_dir):
-                pasta = Path(tmp_dir)
-                img_bytes = gerar_imagem_teste('ref.png').read()
-
-                (pasta / 'oval_1_corte-social-classico.png').write_bytes(img_bytes)
-                (pasta / 'triangular_4a_fade-nudred.jpg').write_bytes(img_bytes)
-                # Arquivo fora do padrão deve ser ignorado com segurança
-                (pasta / 'arquivo_invalido.png').write_bytes(img_bytes)
-                (pasta / 'README.md').write_text('# Ignorar', encoding='utf-8')
-
-                qtd = cmd.importar_referencias_pasta(
-                    [servico_social, self.servico_ia],
-                    referencias_dir=pasta,
-                )
-                self.assertEqual(qtd, 2)
-
-                ref_social = ReferenciaCorte.objects.get(titulo='Corte Social Classico')
-                self.assertEqual(ref_social.formato_rosto, 'oval')
-                self.assertEqual(ref_social.curvatura_cabelo, '1')
-                self.assertEqual(ref_social.servico, servico_social)
-                self.assertTrue(bool(ref_social.imagem))
-
-                ref_fade = ReferenciaCorte.objects.get(titulo='Fade Nudred')
-                self.assertEqual(ref_fade.formato_rosto, 'triangular')
-                self.assertEqual(ref_fade.curvatura_cabelo, '4A')
-                self.assertEqual(ref_fade.servico, self.servico_ia)
-                self.assertTrue(bool(ref_fade.imagem))
-
-                # Reexecução mantém idempotência
-                qtd_2 = cmd.importar_referencias_pasta(
-                    [servico_social, self.servico_ia],
-                    referencias_dir=pasta,
-                )
-                self.assertEqual(qtd_2, 2)
-                self.assertEqual(
-                    ReferenciaCorte.objects.filter(titulo='Corte Social Classico').count(),
-                    1,
-                )
