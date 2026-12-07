@@ -119,9 +119,11 @@
                         <div class="col-lg-4 mb-4 mb-lg-0">
                             <div class="detalhe-avatar-wrapper">
                                 {% if cliente and cliente.foto %}
-                                    <img src="{{ cliente.foto.url }}" alt="{{ usuario_alvo.nome|default:usuario_alvo.username }}">
+                                    {% include 'includes/avatar.html' with foto=cliente.foto nome=usuario_alvo.nome|default:usuario_alvo.username tamanho=160 %}
+                                {% elif barbeiro and barbeiro.foto %}
+                                    {% include 'includes/avatar.html' with foto=barbeiro.foto nome=usuario_alvo.nome|default:usuario_alvo.username tamanho=160 %}
                                 {% else %}
-                                    <img src="{% static 'img/gallery/team1.png' %}" alt="{{ usuario_alvo.nome|default:usuario_alvo.username }}">
+                                    {% include 'includes/avatar.html' with foto=None nome=usuario_alvo.nome|default:usuario_alvo.username tamanho=160 %}
                                 {% endif %}
                                 <div class="mt-3 text-white">
                                     <div class="small text-uppercase" style="color:#d19f68;">@{{ usuario_alvo.username }}</div>

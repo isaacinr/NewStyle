@@ -661,6 +661,7 @@ def cadastro_view(request):
 def perfil_view(request):
     """Renderiza a página de perfil do usuário autenticado e seu saldo de XP."""
     cliente = getattr(request.user, 'cliente', None)
+    barbeiro = getattr(request.user, 'barbeiro', None)
     resgates = (
         Resgate.objects.filter(cliente=cliente)
         .select_related('recompensa')
@@ -677,6 +678,7 @@ def perfil_view(request):
 
     context = {
         'cliente': cliente,
+        'barbeiro': barbeiro,
         'resgates': resgates,
         'movimentacoes': movimentacoes,
         'total_agendamentos': total_agendamentos,
@@ -710,6 +712,7 @@ def editar_perfil_view(request):
     context = {
         'form': form,
         'cliente': getattr(request.user, 'cliente', None),
+        'barbeiro': getattr(request.user, 'barbeiro', None),
     }
     return render(request, 'usuarios/editar_perfil.html', context)
 
@@ -720,7 +723,7 @@ def lista_usuarios_view(request):
     q = request.GET.get('q', '').strip()
     perfil_filtro = request.GET.get('perfil', '').strip()
 
-    usuarios = Usuario.objects.select_related('cliente').order_by('-date_joined')
+    usuarios = Usuario.objects.select_related('cliente', 'barbeiro').order_by('-date_joined')
     if q:
         usuarios = usuarios.filter(
             Q(nome__icontains=q)
@@ -749,10 +752,11 @@ def lista_usuarios_view(request):
 def detalhe_usuario_view(request, pk):
     """Exibe os detalhes completos de um usuário e seu histórico (acesso admin)."""
     usuario_alvo = get_object_or_404(
-        Usuario.objects.select_related('cliente'),
+        Usuario.objects.select_related('cliente', 'barbeiro'),
         pk=pk,
     )
     cliente = getattr(usuario_alvo, 'cliente', None)
+    barbeiro = getattr(usuario_alvo, 'barbeiro', None)
 
     if cliente is not None:
         agendamentos = (
@@ -778,6 +782,7 @@ def detalhe_usuario_view(request, pk):
     context = {
         'usuario_alvo': usuario_alvo,
         'cliente': cliente,
+        'barbeiro': barbeiro,
         'agendamentos': agendamentos,
         'resgates': resgates,
         'movimentacoes': movimentacoes,
