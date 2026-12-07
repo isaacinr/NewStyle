@@ -19,6 +19,80 @@ class Command(BaseCommand):
     help = 'Popula o banco de dados SQLite com dados iniciais realistas da barbearia NewStyle.'
 
     EXTENSOES_IMAGEM = {'.jpg', '.jpeg', '.png', '.webp'}
+    EXTENSOES_IMAGEM_ORDEM = ('.jpg', '.jpeg', '.png', '.webp')
+
+    def _atribuir_foto_seed(
+        self,
+        instancia,
+        campo_nome,
+        username,
+        nomes_alternativos=None,
+        perfis_dir=None,
+    ):
+        """Atribui uma foto seed a um ImageField apenas se ele ainda estiver vazio.
+
+        Procura em ``static/img/seeds/perfis/`` por ``<username>.<ext>`` ou pelos
+        nomes alternativos informados (ex.: ``barbeiro1``..``barbeiro4``), aceitando
+        ``.jpg``, ``.jpeg``, ``.png`` e ``.webp``. Salva com nome fixo
+        ``seed_<username>.<ext>`` para manter idempotência sem sobrescrever fotos
+        enviadas manualmente.
+        """
+        campo = getattr(instancia, campo_nome)
+        if campo:
+            return False
+
+        pasta = (
+            Path(perfis_dir)
+            if perfis_dir
+            else Path(settings.BASE_DIR) / 'static' / 'img' / 'seeds' / 'perfis'
+        )
+        if not pasta.exists():
+            self.stdout.write(
+                self.style.WARNING(
+                    f'Aviso: pasta de fotos seed não encontrada ({pasta}); '
+                    f'pulando foto de "{username}".'
+                )
+            )
+            return False
+
+        candidatos = [username]
+        if nomes_alternativos:
+            candidatos.extend(nomes_alternativos)
+
+        # Mapa case-insensitive dos arquivos existentes na pasta de seeds
+        arquivos_pasta = {
+            arq.name.lower(): arq
+            for arq in pasta.iterdir()
+            if arq.is_file() and arq.suffix.lower() in self.EXTENSOES_IMAGEM
+        }
+
+        arquivo_encontrado = None
+        for nome_base in candidatos:
+            if not nome_base:
+                continue
+            for ext in self.EXTENSOES_IMAGEM_ORDEM:
+                chave = f'{nome_base.lower()}{ext}'
+                if chave in arquivos_pasta:
+                    arquivo_encontrado = arquivos_pasta[chave]
+                    break
+            if arquivo_encontrado is not None:
+                break
+
+        if arquivo_encontrado is None:
+            self.stdout.write(
+                self.style.WARNING(
+                    f'Aviso: foto seed não encontrada para "{username}" em {pasta}.'
+                )
+            )
+            return False
+
+        nome_destino = f'seed_{username}{arquivo_encontrado.suffix.lower()}'
+        campo.save(
+            nome_destino,
+            ContentFile(arquivo_encontrado.read_bytes()),
+            save=True,
+        )
+        return True
 
     @staticmethod
     def _slug_para_titulo(slug):
@@ -173,6 +247,7 @@ class Command(BaseCommand):
             if not cliente.curvatura_cabelo and dados.get('curvatura_cabelo'):
                 cliente.curvatura_cabelo = dados['curvatura_cabelo']
                 cliente.save(update_fields=['curvatura_cabelo'])
+            self._atribuir_foto_seed(cliente, 'foto', dados['username'])
             clientes.append(cliente)
 
         # 3. Especialidades e Barbeiros
@@ -193,6 +268,7 @@ class Command(BaseCommand):
         barbeiros_dados = [
             {
                 'username': 'barbeiro_lucas',
+                'seed_alias': 'barbeiro1',
                 'nome': 'Lucas Andrade',
                 'email': 'lucas@newstyle.com.br',
                 'telefone': '(77) 99101-1001',
@@ -201,6 +277,7 @@ class Command(BaseCommand):
             },
             {
                 'username': 'barbeiro_rafael',
+                'seed_alias': 'barbeiro2',
                 'nome': 'Rafael Costa',
                 'email': 'rafael@newstyle.com.br',
                 'telefone': '(77) 99102-1002',
@@ -209,6 +286,7 @@ class Command(BaseCommand):
             },
             {
                 'username': 'barbeiro_matheus',
+                'seed_alias': 'barbeiro3',
                 'nome': 'Matheus Silva',
                 'email': 'matheus@newstyle.com.br',
                 'telefone': '(77) 99103-1003',
@@ -217,6 +295,7 @@ class Command(BaseCommand):
             },
             {
                 'username': 'barbeiro_bruno',
+                'seed_alias': 'barbeiro4',
                 'nome': 'Bruno Oliveira',
                 'email': 'bruno@newstyle.com.br',
                 'telefone': '(77) 99104-1004',
@@ -243,6 +322,12 @@ class Command(BaseCommand):
             barbeiro, _ = Barbeiro.objects.get_or_create(
                 usuario=user,
                 defaults={'bio': dados['bio'], 'ativo': True},
+            )
+            self._atribuir_foto_seed(
+                barbeiro,
+                'foto',
+                dados['username'],
+                nomes_alternativos=[dados['seed_alias']],
             )
             BarbeiroEspecialidade.objects.get_or_create(
                 barbeiro=barbeiro,

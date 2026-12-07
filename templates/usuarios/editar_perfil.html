@@ -152,10 +152,13 @@
                         <div class="mb-2">
                             {% if cliente and cliente.foto %}
                                 <p class="small text-muted mb-1">Foto atual:</p>
-                                <img src="{{ cliente.foto.url }}" alt="{{ user.nome|default:user.username }}" class="usuario-foto-preview">
+                                {% include 'includes/avatar.html' with foto=cliente.foto nome=user.nome|default:user.username tamanho=110 %}
+                            {% elif barbeiro and barbeiro.foto %}
+                                <p class="small text-muted mb-1">Foto atual:</p>
+                                {% include 'includes/avatar.html' with foto=barbeiro.foto nome=user.nome|default:user.username tamanho=110 %}
                             {% else %}
                                 <p class="small text-muted mb-1">Sem foto personalizada (usando avatar padrão):</p>
-                                <img src="{% static 'img/gallery/team1.png' %}" alt="{{ user.nome|default:user.username }}" class="usuario-foto-preview">
+                                {% include 'includes/avatar.html' with foto=None nome=user.nome|default:user.username tamanho=110 %}
                             {% endif %}
                         </div>
                         {{ form.foto }}

@@ -33,9 +33,11 @@
                         <div class="row align-items-center mb-4">
                             <div class="col-md-3 text-center mb-3 mb-md-0">
                                 {% if cliente and cliente.foto %}
-                                    <img src="{{ cliente.foto.url }}" alt="{{ user.nome }}" class="img-fluid rounded-circle" style="width:120px;height:120px;object-fit:cover;">
+                                    {% include 'includes/avatar.html' with foto=cliente.foto nome=user.nome|default:user.username tamanho=120 %}
+                                {% elif barbeiro and barbeiro.foto %}
+                                    {% include 'includes/avatar.html' with foto=barbeiro.foto nome=user.nome|default:user.username tamanho=120 %}
                                 {% else %}
-                                    <img src="{% static 'img/gallery/team1.png' %}" alt="{{ user.nome|default:user.username }}" class="img-fluid rounded-circle" style="width:120px;height:120px;object-fit:cover;">
+                                    {% include 'includes/avatar.html' with foto=None nome=user.nome|default:user.username tamanho=120 %}
                                 {% endif %}
                             </div>
                             <div class="col-md-9">
