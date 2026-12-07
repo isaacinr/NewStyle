@@ -209,9 +209,11 @@
                         <td class="align-middle">
                             <div class="d-flex align-items-center" style="gap: 10px;">
                                 {% if item.cliente and item.cliente.foto %}
-                                    <img src="{{ item.cliente.foto.url }}" alt="{{ item.nome|default:item.username }}" class="usuario-avatar-mini">
+                                    {% include 'includes/avatar.html' with foto=item.cliente.foto nome=item.nome|default:item.username tamanho=42 %}
+                                {% elif item.barbeiro and item.barbeiro.foto %}
+                                    {% include 'includes/avatar.html' with foto=item.barbeiro.foto nome=item.nome|default:item.username tamanho=42 %}
                                 {% else %}
-                                    <img src="{% static 'img/gallery/team1.png' %}" alt="{{ item.nome|default:item.username }}" class="usuario-avatar-mini">
+                                    {% include 'includes/avatar.html' with foto=None nome=item.nome|default:item.username tamanho=42 %}
                                 {% endif %}
                                 <div>
                                     <strong>{{ item.nome|default:item.username }}</strong>

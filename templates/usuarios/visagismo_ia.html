@@ -82,7 +82,7 @@
         background: #16161a;
         border-radius: 8px;
         overflow: hidden;
-        min-height: 290px;
+        min-height: 270px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -91,7 +91,7 @@
     .visagismo-camera-viewport video,
     .visagismo-camera-viewport canvas {
         width: 100%;
-        max-height: 360px;
+        max-height: 340px;
         object-fit: contain;
         display: block;
     }
@@ -108,7 +108,7 @@
         background: #ffffff;
         border: 2px solid #e2e6ea;
         border-radius: 8px;
-        padding: 16px 12px;
+        padding: 14px 10px;
         text-align: center;
         cursor: pointer;
         height: 100%;
@@ -126,6 +126,7 @@
         box-shadow: 0 6px 18px rgba(29, 36, 52, 0.18);
     }
     .visagismo-select-card.selected h5,
+    .visagismo-select-card.selected h6,
     .visagismo-select-card.selected p,
     .visagismo-select-card.selected small {
         color: #ffffff !important;
@@ -136,19 +137,31 @@
     }
     .visagismo-subtag {
         display: inline-block;
-        background: #eef1f5;
-        color: #1d2434;
-        font-size: 11px;
-        font-weight: 600;
-        padding: 2px 8px;
-        border-radius: 12px;
+        background: #1d2434;
+        color: #d19f68;
+        font-family: "Oswald", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 2px 10px;
+        border-radius: 14px;
         margin-bottom: 6px;
+        letter-spacing: 0.6px;
+    }
+    .visagismo-curvatura-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+    }
+    @media (max-width: 991.98px) {
+        .visagismo-curvatura-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
     }
     .visagismo-salvo-badge {
         position: absolute;
-        top: 8px;
-        right: 8px;
-        font-size: 10px;
+        top: 6px;
+        right: 6px;
+        font-size: 9px;
         text-transform: uppercase;
     }
     .visagismo-mirror-box {
@@ -157,41 +170,79 @@
         border-radius: 4px;
         padding: 16px 18px;
     }
-    .visagismo-tabs .nav-link {
+    .visagismo-filter-btn {
         font-family: "Oswald", sans-serif;
         text-transform: uppercase;
         letter-spacing: 0.6px;
+        font-size: 13px;
         color: #1d2434;
         background: #ffffff;
         border: 1px solid #dee2e6;
-        margin-right: 8px;
-        margin-bottom: 8px;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
     }
-    .visagismo-tabs .nav-link.active {
+    .visagismo-filter-btn.active,
+    .visagismo-filter-btn:hover {
         background: #1d2434;
         color: #d19f68;
         border-color: #1d2434;
+    }
+    .visagismo-ref-card {
+        background: #ffffff;
+        border: 1px solid #e2e6ea;
+        border-radius: 8px;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.2s ease;
+    }
+    .visagismo-ref-card:hover {
+        border-color: #d19f68;
+        box-shadow: 0 6px 18px rgba(29, 36, 52, 0.1);
+    }
+    .visagismo-ref-card.selected {
+        border: 2px solid #d19f68;
+        box-shadow: 0 6px 18px rgba(209, 159, 104, 0.28);
+    }
+    .visagismo-ref-img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background: #16161a;
+        display: block;
+    }
+    .visagismo-ref-placeholder {
+        width: 100%;
+        height: 200px;
+        background: #1d2434;
+        color: #d19f68;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 42px;
     }
     .visagismo-service-option {
         background: #ffffff;
         border: 2px solid #e2e6ea;
         border-radius: 8px;
-        padding: 14px;
+        padding: 12px;
         cursor: pointer;
         transition: all 0.2s ease;
-        height: 100%;
     }
     .visagismo-service-option:hover,
     .visagismo-service-option.selected {
         border-color: #d19f68;
-        box-shadow: 0 4px 14px rgba(209, 159, 104, 0.25);
+        box-shadow: 0 4px 14px rgba(209, 159, 104, 0.22);
     }
     .visagismo-service-option.selected {
         background: #fffaf3;
     }
     .visagismo-service-thumb {
-        width: 60px;
-        height: 60px;
+        width: 54px;
+        height: 54px;
         border-radius: 6px;
         object-fit: cover;
         border: 1px solid #dee2e6;
@@ -200,7 +251,7 @@
     .visagismo-compare-container {
         position: relative;
         width: 100%;
-        max-width: 520px;
+        max-width: 540px;
         margin: 0 auto;
         border-radius: 8px;
         overflow: hidden;
@@ -265,7 +316,7 @@
     }
     .visagismo-label-before {
         left: 10px;
-        background: rgba(22, 22, 26, 0.8);
+        background: rgba(22, 22, 26, 0.85);
         color: #ffffff;
     }
     .visagismo-label-after {
@@ -275,7 +326,7 @@
     }
     .visagismo-btn-sec {
         display: inline-block;
-        padding: 10px 18px;
+        padding: 9px 16px;
         font-family: "Oswald", sans-serif;
         font-size: 13px;
         letter-spacing: 0.7px;
@@ -294,7 +345,7 @@
     }
     .visagismo-btn-outline {
         display: inline-block;
-        padding: 10px 18px;
+        padding: 9px 16px;
         font-family: "Oswald", sans-serif;
         font-size: 13px;
         letter-spacing: 0.7px;
@@ -318,6 +369,14 @@
         border-radius: 6px;
         border-left: 4px solid #d19f68;
         word-break: break-word;
+    }
+    .visagismo-side-preview {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid #dee2e6;
+        background: #16161a;
     }
 </style>
 {% endblock %}
@@ -359,86 +418,47 @@
         <div class="row justify-content-center">
             <div class="col-lg-9 text-center mb-4">
                 <div class="section-tittle">
-                    <span>Jornada Inteligente NewStyle</span>
-                    <h2>Descubra o corte e a barba ideais em 4 etapas</h2>
+                    <span>Consultoria NewStyle v2</span>
+                    <h2>Visagismo, Curvatura 1–4C e Provador Virtual com IA</h2>
                 </div>
             </div>
         </div>
 
-        <!-- Stepper de Navegação -->
+        <!-- Stepper -->
         <div class="visagismo-stepper">
             <a href="#etapa-1" class="visagismo-step-pill active"><span class="visagismo-step-num">1</span> Formato de Rosto</a>
-            <a href="#etapa-2" class="visagismo-step-pill"><span class="visagismo-step-num">2</span> Curvatura do Fio</a>
-            <a href="#etapa-3" class="visagismo-step-pill"><span class="visagismo-step-num">3</span> Catálogo Cruzado</a>
+            <a href="#etapa-2" class="visagismo-step-pill"><span class="visagismo-step-num">2</span> Curvatura 1–4C</a>
+            <a href="#etapa-3" class="visagismo-step-pill"><span class="visagismo-step-num">3</span> Catálogo de Cortes</a>
             <a href="#etapa-4" class="visagismo-step-pill"><span class="visagismo-step-num">4</span> Provador Virtual IA</a>
         </div>
 
-        <!-- ==================== ETAPA 1: FORMATO DE ROSTO ==================== -->
+        <!-- ==================== ETAPA 1: GUIA VISUAL DE ROSTOS + CÂMERA ASSISTENTE ==================== -->
         <div id="etapa-1" class="visagismo-stage-box">
             <div class="visagismo-stage-header">
                 <div>
                     <span class="visagismo-stage-badge">Etapa 1 de 4</span>
-                    <h3 class="mb-0">Identificação do Formato de Rosto (Câmera IA + Manual)</h3>
+                    <h3 class="mb-0">Identificação do Formato de Rosto</h3>
                 </div>
-                <div>
+                <div class="d-flex flex-wrap" style="gap: 8px;">
                     {% if formato_salvo %}
                         <span class="badge badge-success px-3 py-2 text-uppercase">
-                            <i class="fas fa-check-circle mr-1"></i> Salvo no seu perfil: {{ cliente.get_formato_rosto_display }}
+                            <i class="fas fa-check-circle mr-1"></i> Rosto no perfil: {{ cliente.get_formato_rosto_display }}
+                        </span>
+                    {% endif %}
+                    {% if curvatura_salva %}
+                        <span class="badge badge-warning text-dark px-3 py-2 text-uppercase">
+                            <i class="fas fa-check-circle mr-1"></i> Curvatura no perfil: {{ cliente.get_curvatura_cabelo_display }}
                         </span>
                     {% endif %}
                 </div>
             </div>
 
             <div class="row">
-                <!-- Coluna Câmera / Upload / MediaPipe -->
-                <div class="col-lg-5 mb-4 mb-lg-0">
-                    <h5 class="mb-3"><i class="fas fa-camera mr-2" style="color:#d19f68;"></i>Análise Facial Automática (Selfie ou Foto)</h5>
-
-                    <div class="visagismo-camera-viewport mb-3" id="camera-viewport">
-                        <div id="camera-placeholder" class="text-center text-white p-4">
-                            <i class="fas fa-user-circle fa-3x mb-2" style="color:#d19f68;"></i>
-                            <p class="mb-0 text-light small">Abra a câmera, envie uma selfie ou use sua foto de perfil para detectar as proporções faciais.</p>
-                        </div>
-                        <video id="visagismo-video" autoplay playsinline muted class="d-none"></video>
-                        <div id="face-guide-oval" class="face-guide-oval d-none"></div>
-                        <canvas id="visagismo-canvas" class="d-none"></canvas>
-                    </div>
-
-                    <div class="d-flex flex-wrap mb-3" style="gap: 8px;">
-                        <button type="button" id="btn-abrir-camera" class="visagismo-btn-sec">
-                            <i class="fas fa-video mr-1"></i> Abrir Câmera / Tirar Selfie
-                        </button>
-                        <button type="button" id="btn-capturar-foto" class="btn btn-sm d-none">
-                            <i class="fas fa-camera mr-1"></i> Capturar Foto
-                        </button>
-                        <button type="button" id="btn-fechar-camera" class="visagismo-btn-outline d-none">
-                            Fechar Câmera
-                        </button>
-                    </div>
-
-                    <div class="form-group mb-3">
-                        <label for="input-foto-upload" class="small font-weight-bold mb-1">Ou envie uma foto do seu dispositivo:</label>
-                        <input type="file" id="input-foto-upload" class="form-control-file" accept="image/png, image/jpeg, image/webp">
-                    </div>
-
-                    {% if cliente and cliente.foto %}
-                    <div class="mb-3">
-                        <button type="button" id="btn-usar-foto-perfil" class="visagismo-btn-outline" data-profile-url="{{ cliente.foto.url }}">
-                            <i class="fas fa-id-badge mr-1"></i> Usar minha foto de perfil
-                        </button>
-                    </div>
-                    {% endif %}
-
-                    <div id="ia-status-box" class="alert alert-info small mb-0" role="status">
-                        Pronto para analisar sua foto ou selecione manualmente ao lado.
-                    </div>
-                </div>
-
-                <!-- Coluna Manual de Autoanálise -->
-                <div class="col-lg-7">
+                <!-- Guia Visual Comparativo (Protagonismo) -->
+                <div class="col-lg-7 mb-4 mb-lg-0">
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap" style="gap: 8px;">
-                        <h5 class="mb-0"><i class="fas fa-ruler-combined mr-2" style="color:#d19f68;"></i>Manual Interativo ("Identifique você mesmo")</h5>
-                        <span class="small text-muted">Clique no formato que mais combina com você</span>
+                        <h5 class="mb-0"><i class="fas fa-ruler-combined mr-2" style="color:#d19f68;"></i>Guia Visual Comparativo de Rostos</h5>
+                        <span class="small text-muted">Compare no espelho sem depender da webcam</span>
                     </div>
 
                     <div class="row">
@@ -449,7 +469,7 @@
                                  role="button"
                                  tabindex="0">
                                 {% if formato_salvo == fmt.codigo %}
-                                    <span class="badge badge-success visagismo-salvo-badge">Salvo no seu perfil</span>
+                                    <span class="badge badge-success visagismo-salvo-badge">Salvo</span>
                                 {% endif %}
                                 <div class="mb-2">
                                     {% if fmt.codigo == 'oval' %}
@@ -484,253 +504,265 @@
                         {% endfor %}
                     </div>
 
-                    <!-- Guia Prático de Espelho -->
-                    <div class="visagismo-mirror-box mt-2 mb-3" id="mirror-guide-box">
+                    <div class="visagismo-mirror-box mt-2" id="mirror-guide-box">
                         <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap">
-                            <h6 class="mb-0 font-weight-bold">Guia Prático de Espelho — Rosto <span id="mirror-face-name">Oval</span></h6>
+                            <h6 class="mb-0 font-weight-bold">Proporções e Checklist — Rosto <span id="mirror-face-name">Oval</span></h6>
                             <span id="mirror-saved-pill" class="badge badge-success {% if formato_inicial != formato_salvo %}d-none{% endif %}">Salvo no seu perfil</span>
                         </div>
                         <p class="small mb-1"><strong>Testa &amp; Maçãs:</strong> <span id="mirror-testa"></span></p>
                         <p class="small mb-1"><strong>Mandíbula &amp; Queixo:</strong> <span id="mirror-mandibula"></span></p>
                         <p class="small mb-0 text-dark"><strong>Checklist no espelho:</strong> <span id="mirror-dica"></span></p>
                     </div>
+                </div>
 
-                    <!-- Form de Persistência no Perfil -->
-                    <form method="post" action="{% url 'visagismo_ia' %}" class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 12px;">
-                        {% csrf_token %}
-                        <input type="hidden" name="formato_rosto" id="input-formato-rosto" value="{{ formato_inicial }}">
-                        {% if user.is_authenticated and cliente %}
-                            <button type="submit" class="btn">
-                                <i class="fas fa-save mr-1"></i> Salvar formato de rosto no meu perfil
-                            </button>
-                        {% elif user.is_authenticated %}
-                            <span class="small text-muted">Conta administrativa/barbeiro: seleção ativa apenas para simulação nesta sessão.</span>
-                        {% else %}
-                            <a href="{% url 'login' %}?next={% url 'visagismo_ia' %}" class="btn">Entrar para salvar no perfil</a>
-                        {% endif %}
-                        <a href="#etapa-2" class="visagismo-btn-outline">Ir para Curvatura do Fio &rarr;</a>
-                    </form>
+                <!-- Assistente Opcional de Câmera / Selfie -->
+                <div class="col-lg-5">
+                    <h5 class="mb-3"><i class="fas fa-camera mr-2" style="color:#d19f68;"></i>Assistente Opcional (Câmera ou Foto)</h5>
+
+                    <div class="visagismo-camera-viewport mb-3" id="camera-viewport">
+                        <div id="camera-placeholder" class="text-center text-white p-4">
+                            <i class="fas fa-user-circle fa-3x mb-2" style="color:#d19f68;"></i>
+                            <p class="mb-0 text-light small">Opcional: abra a câmera, envie uma selfie ou use sua foto de perfil para medição calibrada e uso no Provador IA.</p>
+                        </div>
+                        <video id="visagismo-video" autoplay playsinline muted class="d-none"></video>
+                        <div id="face-guide-oval" class="face-guide-oval d-none"></div>
+                        <canvas id="visagismo-canvas" class="d-none"></canvas>
+                    </div>
+
+                    <div class="d-flex flex-wrap mb-3" style="gap: 8px;">
+                        <button type="button" id="btn-abrir-camera" class="visagismo-btn-sec">
+                            <i class="fas fa-video mr-1"></i> Abrir Câmera / Tirar Selfie
+                        </button>
+                        <button type="button" id="btn-capturar-foto" class="btn btn-sm d-none">
+                            <i class="fas fa-camera mr-1"></i> Capturar Foto
+                        </button>
+                        <button type="button" id="btn-fechar-camera" class="visagismo-btn-outline d-none">
+                            Fechar Câmera
+                        </button>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="input-foto-upload" class="small font-weight-bold mb-1">Enviar foto do dispositivo (PNG, JPG ou WebP):</label>
+                        <input type="file" id="input-foto-upload" class="form-control-file" accept="image/png, image/jpeg, image/webp">
+                    </div>
+
+                    {% if cliente and cliente.foto %}
+                    <div class="mb-3">
+                        <button type="button" id="btn-usar-foto-perfil" class="visagismo-btn-outline" data-profile-url="{{ cliente.foto.url }}">
+                            <i class="fas fa-id-badge mr-1"></i> Usar minha foto de perfil
+                        </button>
+                    </div>
+                    {% endif %}
+
+                    <div id="ia-status-box" class="alert alert-info small mb-0" role="status">
+                        Selecione seu formato de rosto no guia ao lado ou envie uma foto para análise assistida.
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- ==================== ETAPA 2: CURVATURA DO FIO (1A a 4C) ==================== -->
+        <!-- ==================== ETAPA 2: QUADRO VISUAL DE CURVATURA (1 a 4C) ==================== -->
         <div id="etapa-2" class="visagismo-stage-box">
             <div class="visagismo-stage-header">
                 <div>
                     <span class="visagismo-stage-badge">Etapa 2 de 4</span>
-                    <h3 class="mb-0">Guia de Autoanálise da Curvatura do Fio (1A a 4C)</h3>
+                    <h3 class="mb-0">Quadro Visual Comparativo de Curvatura do Fio (1 a 4C)</h3>
                 </div>
-                <span class="small text-muted">Selecione a textura natural do seu cabelo</span>
+                <span class="small text-muted">Compare seu fio natural com as 10 ilustrações</span>
             </div>
 
-            <div class="row">
-                <div class="col-md-6 col-xl-3 mb-3">
-                    <div class="visagismo-select-card hair-type-card selected" data-hair="liso" role="button" tabindex="0">
-                        <span class="visagismo-subtag">1A • 1B • 1C</span>
-                        <div class="my-2">
-                            <svg width="80" height="44" viewBox="0 0 80 44" aria-hidden="true">
-                                <line x1="12" y1="8" x2="12" y2="38" stroke="#d19f68" stroke-width="3" stroke-linecap="round"/>
-                                <line x1="30" y1="6" x2="30" y2="38" stroke="#d19f68" stroke-width="3" stroke-linecap="round"/>
-                                <line x1="48" y1="8" x2="48" y2="38" stroke="#d19f68" stroke-width="3" stroke-linecap="round"/>
-                                <line x1="66" y1="6" x2="66" y2="38" stroke="#d19f68" stroke-width="3" stroke-linecap="round"/>
+            <div class="visagismo-curvatura-grid mb-4">
+                {% for curv in curvaturas_guia %}
+                <div class="visagismo-select-card hair-type-card {% if curv.codigo == curvatura_inicial %}selected{% endif %}"
+                     data-hair="{{ curv.codigo }}"
+                     data-hair-nome="{{ curv.nome }}"
+                     role="button"
+                     tabindex="0">
+                    {% if curvatura_salva == curv.codigo %}
+                        <span class="badge badge-success visagismo-salvo-badge">Salvo</span>
+                    {% endif %}
+                    <div><span class="visagismo-subtag">{{ curv.codigo }}</span></div>
+                    <div class="my-2">
+                        {% if curv.codigo == '1' %}
+                            <svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">
+                                <line x1="14" y1="4" x2="14" y2="40" stroke="#d19f68" stroke-width="2.6" stroke-linecap="round"/>
+                                <line x1="32" y1="4" x2="32" y2="40" stroke="#d19f68" stroke-width="2.6" stroke-linecap="round"/>
+                                <line x1="50" y1="4" x2="50" y2="40" stroke="#d19f68" stroke-width="2.6" stroke-linecap="round"/>
                             </svg>
-                        </div>
-                        <h5>Tipo 1 — Liso</h5>
-                        <p class="small text-muted mb-2">Sem ondas da raiz às pontas, alinhamento reto e tendência a raiz mais oleosa.</p>
-                        <small class="d-block"><strong>Como identificar:</strong> Ao secar naturalmente sem produto, cai reto e com brilho uniforme.</small>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-xl-3 mb-3">
-                    <div class="visagismo-select-card hair-type-card" data-hair="ondulado" role="button" tabindex="0">
-                        <span class="visagismo-subtag">2A • 2B • 2C</span>
-                        <div class="my-2">
-                            <svg width="80" height="44" viewBox="0 0 80 44" aria-hidden="true">
-                                <path d="M12,6 C20,14 4,26 12,38" fill="none" stroke="#d19f68" stroke-width="3" stroke-linecap="round"/>
-                                <path d="M34,6 C42,14 26,26 34,38" fill="none" stroke="#d19f68" stroke-width="3" stroke-linecap="round"/>
-                                <path d="M56,6 C64,14 48,26 56,38" fill="none" stroke="#d19f68" stroke-width="3" stroke-linecap="round"/>
+                        {% elif curv.codigo == '2A' %}
+                            <svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">
+                                <path d="M16,4 C22,15 10,28 16,40" fill="none" stroke="#d19f68" stroke-width="2.6" stroke-linecap="round"/>
+                                <path d="M44,4 C50,15 38,28 44,40" fill="none" stroke="#d19f68" stroke-width="2.6" stroke-linecap="round"/>
                             </svg>
-                        </div>
-                        <h5>Tipo 2 — Ondulado</h5>
-                        <p class="small text-muted mb-2">Ondas em formato de "S" suaves ou marcadas, com volume moderado no comprimento.</p>
-                        <small class="d-block"><strong>Como identificar:</strong> Raiz mais alinhada que ganha movimento e curvas a partir do meio.</small>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-xl-3 mb-3">
-                    <div class="visagismo-select-card hair-type-card" data-hair="cacheado" role="button" tabindex="0">
-                        <span class="visagismo-subtag">3A • 3B • 3C</span>
-                        <div class="my-2">
-                            <svg width="80" height="44" viewBox="0 0 80 44" aria-hidden="true">
-                                <path d="M18,6 C28,6 28,16 18,16 C8,16 8,26 18,26 C28,26 28,36 18,36" fill="none" stroke="#d19f68" stroke-width="2.8" stroke-linecap="round"/>
-                                <path d="M48,6 C58,6 58,16 48,16 C38,16 38,26 48,26 C58,26 58,36 48,36" fill="none" stroke="#d19f68" stroke-width="2.8" stroke-linecap="round"/>
+                        {% elif curv.codigo == '2B' %}
+                            <svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">
+                                <path d="M16,4 C25,12 7,20 16,28 C25,34 10,38 16,42" fill="none" stroke="#d19f68" stroke-width="2.6" stroke-linecap="round"/>
+                                <path d="M44,4 C53,12 35,20 44,28 C53,34 38,38 44,42" fill="none" stroke="#d19f68" stroke-width="2.6" stroke-linecap="round"/>
                             </svg>
-                        </div>
-                        <h5>Tipo 3 — Cacheado</h5>
-                        <p class="small text-muted mb-2">Cachos definidos em espiral desde próximo à raiz, com maior volume e elasticidade.</p>
-                        <small class="d-block"><strong>Como identificar:</strong> Forma molas visíveis que encolhem levemente quando o cabelo seca.</small>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-xl-3 mb-3">
-                    <div class="visagismo-select-card hair-type-card" data-hair="crespo" role="button" tabindex="0">
-                        <span class="visagismo-subtag">4A • 4B • 4C</span>
-                        <div class="my-2">
-                            <svg width="80" height="44" viewBox="0 0 80 44" aria-hidden="true">
-                                <polyline points="14,6 22,12 12,18 22,24 12,30 22,36" fill="none" stroke="#d19f68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                <polyline points="42,6 50,12 40,18 50,24 40,30 50,36" fill="none" stroke="#d19f68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                <polyline points="66,6 72,12 62,18 72,24 62,30 72,36" fill="none" stroke="#d19f68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        {% elif curv.codigo == '2C' %}
+                            <svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">
+                                <path d="M16,4 C27,9 5,15 16,22 C27,28 5,34 16,41" fill="none" stroke="#d19f68" stroke-width="2.6" stroke-linecap="round"/>
+                                <path d="M44,4 C55,9 33,15 44,22 C55,28 33,34 44,41" fill="none" stroke="#d19f68" stroke-width="2.6" stroke-linecap="round"/>
                             </svg>
-                        </div>
-                        <h5>Tipo 4 — Crespo</h5>
-                        <p class="small text-muted mb-2">Cachos muito fechados ou em zigue-zague, textura densa e alto fator de encolhimento.</p>
-                        <small class="d-block"><strong>Como identificar:</strong> Fios muito compactos com excelente estrutura para cortes geométricos.</small>
+                        {% elif curv.codigo == '3A' %}
+                            <svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">
+                                <path d="M18,4 C30,4 30,18 18,18 C6,18 6,30 18,30 C30,30 30,40 18,40" fill="none" stroke="#d19f68" stroke-width="2.5" stroke-linecap="round"/>
+                                <path d="M46,4 C58,4 58,18 46,18 C34,18 34,30 46,30 C58,30 58,40 46,40" fill="none" stroke="#d19f68" stroke-width="2.5" stroke-linecap="round"/>
+                            </svg>
+                        {% elif curv.codigo == '3B' %}
+                            <svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">
+                                <path d="M18,4 C28,4 28,13 18,13 C8,13 8,22 18,22 C28,22 28,31 18,31 C8,31 8,40 18,40" fill="none" stroke="#d19f68" stroke-width="2.5" stroke-linecap="round"/>
+                                <path d="M46,4 C56,4 56,13 46,13 C36,13 36,22 46,22 C56,22 56,31 46,31 C36,31 36,40 46,40" fill="none" stroke="#d19f68" stroke-width="2.5" stroke-linecap="round"/>
+                            </svg>
+                        {% elif curv.codigo == '3C' %}
+                            <svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">
+                                <path d="M18,3 C26,3 26,10 18,10 C10,10 10,17 18,17 C26,17 26,24 18,24 C10,24 10,31 18,31 C26,31 26,39 18,39" fill="none" stroke="#d19f68" stroke-width="2.4" stroke-linecap="round"/>
+                                <path d="M46,3 C54,3 54,10 46,10 C38,10 38,17 46,17 C54,17 54,24 46,24 C38,24 38,31 46,31 C54,31 54,39 46,39" fill="none" stroke="#d19f68" stroke-width="2.4" stroke-linecap="round"/>
+                            </svg>
+                        {% elif curv.codigo == '4A' %}
+                            <svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">
+                                <path d="M16,4 C23,4 23,9 16,9 C9,9 9,14 16,14 C23,14 23,19 16,19 C9,19 9,24 16,24 C23,24 23,29 16,29 C9,29 9,34 16,34 C23,34 23,40 16,40" fill="none" stroke="#d19f68" stroke-width="2.3" stroke-linecap="round"/>
+                                <path d="M46,4 C53,4 53,9 46,9 C39,9 39,14 46,14 C53,14 53,19 46,19 C39,19 39,24 46,24 C53,24 53,29 46,29 C39,29 39,34 46,34 C53,34 53,40 46,40" fill="none" stroke="#d19f68" stroke-width="2.3" stroke-linecap="round"/>
+                            </svg>
+                        {% elif curv.codigo == '4B' %}
+                            <svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">
+                                <polyline points="12,4 22,10 10,16 22,22 10,28 22,34 12,40" fill="none" stroke="#d19f68" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                <polyline points="42,4 52,10 40,16 52,22 40,28 52,34 42,40" fill="none" stroke="#d19f68" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        {% else %}
+                            <svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">
+                                <polyline points="12,3 22,7 10,11 22,15 10,19 22,23 10,27 22,31 10,35 22,40" fill="none" stroke="#d19f68" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                                <polyline points="42,3 52,7 40,11 52,15 40,19 52,23 40,27 52,31 40,35 52,40" fill="none" stroke="#d19f68" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        {% endif %}
                     </div>
+                    <h6 class="mb-1 font-weight-bold">{{ curv.grupo }} ({{ curv.codigo }})</h6>
+                    <small class="text-muted d-block">{{ curv.como_identificar }}</small>
                 </div>
+                {% endfor %}
             </div>
+
+            <!-- Formulário Único para Salvar Rosto + Curvatura no Perfil -->
+            <form method="post" action="{% url 'visagismo_ia' %}" class="p-3 bg-white border rounded d-flex flex-wrap align-items-center justify-content-between" style="gap: 12px;">
+                {% csrf_token %}
+                <input type="hidden" name="formato_rosto" id="input-formato-rosto" value="{{ formato_inicial }}">
+                <input type="hidden" name="curvatura_cabelo" id="input-curvatura-cabelo" value="{{ curvatura_inicial }}">
+                <div>
+                    <strong>Sua seleção atual:</strong>
+                    <span id="resumo-selecao-perfil" class="text-dark">Rosto {{ formato_inicial|title }} + Curvatura {{ curvatura_inicial }}</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
+                    {% if user.is_authenticated and cliente %}
+                        <button type="submit" class="btn">
+                            <i class="fas fa-save mr-1"></i> Salvar Rosto e Curvatura no Meu Perfil
+                        </button>
+                    {% elif user.is_authenticated %}
+                        <span class="small text-muted">Conta sem perfil de cliente: seleção ativa apenas para simulação.</span>
+                    {% else %}
+                        <a href="{% url 'login' %}?next={% url 'visagismo_ia' %}" class="btn">Entrar para salvar no perfil</a>
+                    {% endif %}
+                    <a href="#etapa-3" class="visagismo-btn-outline">Ver Catálogo de Cortes &rarr;</a>
+                </div>
+            </form>
         </div>
 
-        <!-- ==================== ETAPA 3: CATÁLOGO INTELIGENTE CRUZADO ==================== -->
+        <!-- ==================== ETAPA 3: CATÁLOGO FILTRÁVEL (ReferenciaCorte) ==================== -->
         <div id="etapa-3" class="visagismo-stage-box">
             <div class="visagismo-stage-header">
                 <div>
                     <span class="visagismo-stage-badge">Etapa 3 de 4</span>
-                    <h3 class="mb-0">Catálogo Inteligente de Indicações</h3>
+                    <h3 class="mb-0">Catálogo de Referências Visuais de Cortes</h3>
                 </div>
                 <div class="badge badge-dark px-3 py-2" style="font-size: 13px;">
-                    Combinação ativa: <span id="badge-combinacao-ativa" style="color:#d19f68;">Rosto Oval + Fio Liso</span>
+                    Filtro ativo: <span id="badge-combinacao-ativa" style="color:#d19f68;">Rosto {{ formato_inicial|title }} + Curvatura {{ curvatura_inicial }}</span>
                 </div>
             </div>
 
-            <!-- 3 Abas -->
-            <ul class="nav nav-pills visagismo-tabs mb-4" id="visagismo-catalogo-tabs" role="tablist">
-                <li class="nav-item">
-                    <a class="nav-link active" id="tab-rosto-link" data-toggle="pill" href="#tab-por-rosto" role="tab">Pelo Formato de Rosto</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" id="tab-curvatura-link" data-toggle="pill" href="#tab-por-curvatura" role="tab">Pela Curvatura do Cabelo</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" id="tab-combinacao-link" data-toggle="pill" href="#tab-combinacao" role="tab">Combinação Perfeita (Rosto + Curvatura)</a>
-                </li>
-            </ul>
-
-            <div class="tab-content">
-                <!-- Aba 1: Pelo Formato de Rosto -->
-                <div class="tab-pane fade show active" id="tab-por-rosto" role="tabpanel">
-                    <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <div class="p-3 bg-white border rounded h-100">
-                                <h5 class="mb-2"><i class="fas fa-cut mr-2" style="color:#d19f68;"></i>Cortes Indicados</h5>
-                                <p id="rec-rosto-cortes" class="mb-0 small"></p>
-                            </div>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <div class="p-3 bg-white border rounded h-100">
-                                <h5 class="mb-2"><i class="fas fa-user-check mr-2" style="color:#d19f68;"></i>Barbas que Harmonizam</h5>
-                                <p id="rec-rosto-barbas" class="mb-0 small"></p>
-                            </div>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <div class="p-3 bg-white border rounded h-100">
-                                <h5 class="mb-2"><i class="fas fa-exclamation-triangle mr-2 text-warning"></i>O que Evitar</h5>
-                                <p id="rec-rosto-evitar" class="mb-0 small"></p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mt-2">
-                        <button type="button" class="btn btn-testar-provador">
-                            <i class="fas fa-magic mr-1"></i> Testar este corte no Provador IA
-                        </button>
+            <!-- Guia rápido de harmonização -->
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <div class="p-3 bg-white border rounded h-100">
+                        <h6 class="font-weight-bold mb-1"><i class="fas fa-cut mr-2" style="color:#d19f68;"></i>Indicação para Rosto <span id="guia-rosto-titulo"></span></h6>
+                        <p class="small mb-1" id="rec-rosto-cortes"></p>
+                        <p class="small mb-0 text-muted"><strong>Barba ideal:</strong> <span id="rec-rosto-barbas"></span></p>
                     </div>
                 </div>
-
-                <!-- Aba 2: Pela Curvatura do Cabelo -->
-                <div class="tab-pane fade" id="tab-por-curvatura" role="tabpanel">
-                    <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <div class="p-3 bg-white border rounded h-100">
-                                <h5 class="mb-2"><i class="fas fa-scissors mr-2" style="color:#d19f68;"></i>Cortes para o Fio</h5>
-                                <p id="rec-fio-cortes" class="mb-0 small"></p>
-                            </div>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <div class="p-3 bg-white border rounded h-100">
-                                <h5 class="mb-2"><i class="fas fa-pump-soap mr-2" style="color:#d19f68;"></i>Finalização Ideal</h5>
-                                <p id="rec-fio-finalizacao" class="mb-0 small"></p>
-                            </div>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <div class="p-3 bg-white border rounded h-100">
-                                <h5 class="mb-2"><i class="fas fa-shield-alt mr-2" style="color:#d19f68;"></i>Cuidados Diários</h5>
-                                <p id="rec-fio-cuidados" class="mb-0 small"></p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mt-2">
-                        <button type="button" class="btn btn-testar-provador">
-                            <i class="fas fa-magic mr-1"></i> Testar este corte no Provador IA
-                        </button>
+                <div class="col-md-6">
+                    <div class="p-3 bg-white border rounded h-100">
+                        <h6 class="font-weight-bold mb-1"><i class="fas fa-pump-soap mr-2" style="color:#d19f68;"></i>Cuidados para Curvatura <span id="guia-curv-titulo"></span></h6>
+                        <p class="small mb-1" id="rec-fio-finalizacao"></p>
+                        <p class="small mb-0 text-muted"><strong>Dica diária:</strong> <span id="rec-fio-cuidados"></span></p>
                     </div>
                 </div>
+            </div>
 
-                <!-- Aba 3: Combinação Perfeita (20 combinações) -->
-                <div class="tab-pane fade" id="tab-combinacao" role="tabpanel">
-                    <div class="p-4 bg-white border rounded mb-4">
-                        <div class="row align-items-center">
-                            <div class="col-lg-8">
-                                <span class="text-uppercase small font-weight-bold" style="color:#d19f68;">Indicação Personalizada (<span id="comb-titulo-par"></span>)</span>
-                                <h4 class="mt-1 mb-2" id="comb-corte-principal"></h4>
-                                <p class="mb-2"><strong>Estilo de Barba Ideal:</strong> <span id="comb-barba-ideal"></span></p>
-                                <p class="mb-0 text-muted small" id="comb-justificativa"></p>
+            <!-- Barra de Filtros do Catálogo -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between mb-4" style="gap: 10px;">
+                <div class="d-flex flex-wrap" style="gap: 8px;" id="catalogo-filter-buttons">
+                    <button type="button" class="visagismo-filter-btn {% if not modo_filtro or modo_filtro == 'combinado' %}active{% endif %}" data-filter-mode="combinado">
+                        Rosto + Curvatura Juntos
+                    </button>
+                    <button type="button" class="visagismo-filter-btn {% if modo_filtro == 'rosto' %}active{% endif %}" data-filter-mode="rosto">
+                        Apenas Formato de Rosto
+                    </button>
+                    <button type="button" class="visagismo-filter-btn {% if modo_filtro == 'curvatura' %}active{% endif %}" data-filter-mode="curvatura">
+                        Apenas Curvatura do Cabelo
+                    </button>
+                    <button type="button" class="visagismo-filter-btn {% if modo_filtro == 'todos' %}active{% endif %}" data-filter-mode="todos">
+                        Todos os Cortes do Catálogo
+                    </button>
+                </div>
+                <span class="small text-muted" id="catalogo-contador">Exibindo {{ referencias|length }} referência(s)</span>
+            </div>
+
+            <!-- Cards do Banco (ReferenciaCorte) -->
+            <div class="row" id="catalogo-referencias-grid">
+                {% for ref in referencias %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="visagismo-ref-card" data-ref-id="{{ ref.pk }}">
+                        {% if ref.imagem %}
+                            <img src="{{ ref.imagem.url }}" alt="{{ ref.titulo }}" class="visagismo-ref-img">
+                        {% else %}
+                            <div class="visagismo-ref-placeholder"><i class="fas fa-cut"></i></div>
+                        {% endif %}
+                        <div class="p-3 d-flex flex-column flex-fill justify-content-between">
+                            <div>
+                                <div class="mb-2">
+                                    <span class="badge badge-dark text-uppercase">{{ ref.get_formato_rosto_display }}</span>
+                                    <span class="badge badge-warning text-dark text-uppercase">Curvatura {{ ref.curvatura_cabelo }}</span>
+                                </div>
+                                <h5 class="font-weight-bold mb-1">{{ ref.titulo }}</h5>
+                                <p class="small text-muted mb-2">{{ ref.descricao }}</p>
+                                {% if ref.servico %}
+                                    <p class="small font-weight-bold mb-2">Serviço: {{ ref.servico.nome }} — R$ {{ ref.servico.preco }} (+{{ ref.servico.xp_gerado }} XP)</p>
+                                {% endif %}
                             </div>
-                            <div class="col-lg-4 text-lg-right mt-3 mt-lg-0">
-                                <button type="button" class="btn btn-testar-provador" id="btn-testar-combinacao">
-                                    <i class="fas fa-magic mr-1"></i> Testar este corte no Provador IA
+                            <div class="d-flex flex-wrap mt-2" style="gap: 8px;">
+                                <button type="button" class="btn btn-sm btn-testar-ref" data-ref-id="{{ ref.pk }}">
+                                    Testar este corte no Provador IA
                                 </button>
+                                <a href="{% url 'criar_agendamento' %}" class="visagismo-btn-outline">Agendar</a>
                             </div>
                         </div>
-                    </div>
-
-                    <h5 class="mb-3">Serviços NewStyle recomendados para essa combinação</h5>
-                    <div class="row" id="comb-servicos-container">
-                        {% for servico in todos_servicos|slice:":3" %}
-                        <div class="col-md-4 mb-3">
-                            <div class="p-3 bg-white border rounded h-100 d-flex flex-column justify-content-between">
-                                <div>
-                                    <h6 class="font-weight-bold mb-1">{{ servico.nome }}</h6>
-                                    <p class="small text-muted mb-2">{{ servico.descricao|truncatechars:90 }}</p>
-                                </div>
-                                <div>
-                                    <p class="small font-weight-bold mb-2">R$ {{ servico.preco }} • +{{ servico.xp_gerado }} XP</p>
-                                    <div class="d-flex flex-wrap" style="gap: 8px;">
-                                        <a href="{% url 'criar_agendamento' %}" class="visagismo-btn-sec">Agendar</a>
-                                        {% if servico.prompt_ia %}
-                                        <button type="button" class="visagismo-btn-outline btn-testar-servico-especifico" data-servico-id="{{ servico.pk }}">Testar no Provador IA</button>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {% empty %}
-                        <div class="col-12">
-                            <p class="text-muted">Nenhum serviço ativo cadastrado no momento.</p>
-                        </div>
-                        {% endfor %}
                     </div>
                 </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info mb-0">Nenhuma referência de corte encontrada para esse filtro. Clique em <strong>Todos os Cortes do Catálogo</strong> para explorar todas as opções.</div>
+                </div>
+                {% endfor %}
             </div>
         </div>
 
-        <!-- ==================== ETAPA 4: PROVADOR VIRTUAL (IA) ==================== -->
+        <!-- ==================== ETAPA 4: PROVADOR VIRTUAL COM IA GENERATIVA ==================== -->
         <div id="etapa-4" class="visagismo-stage-box mb-0">
             <div class="visagismo-stage-header">
                 <div>
                     <span class="visagismo-stage-badge">Etapa 4 de 4</span>
-                    <h3 class="mb-0">Provador Virtual (IA) — Mesclagem Visual Antes &times; Depois</h3>
+                    <h3 class="mb-0">Provador Virtual (IA Generativa &amp; Comparador)</h3>
                 </div>
-                <div>
+                <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                    <span id="provador-modo-badge" class="badge badge-secondary px-3 py-2 text-uppercase">Aguardando simulação</span>
                     <label for="input-trocar-foto-etapa4" class="visagismo-btn-outline mb-0">
                         <i class="fas fa-sync-alt mr-1"></i> Trocar Foto
                     </label>
@@ -739,18 +771,33 @@
             </div>
 
             <div class="row">
-                <!-- Seleção de Serviço IA -->
+                <!-- Coluna Seleção de Corte / Serviço -->
                 <div class="col-lg-5 mb-4 mb-lg-0">
-                    <h5 class="mb-3">1. Escolha o Estilo / Serviço com IA</h5>
+                    <!-- Referência selecionada -->
+                    <div class="p-3 bg-white border rounded mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="font-weight-bold mb-0">Referência de Corte Selecionada</h6>
+                            <span id="ref-selecionada-badge" class="badge badge-warning text-dark">Opcional</span>
+                        </div>
+                        <div class="row align-items-center">
+                            <div class="col-5">
+                                <img id="provador-ref-img" src="{% static 'img/gallery/team1.png' %}" alt="Referência de Corte" class="visagismo-side-preview">
+                            </div>
+                            <div class="col-7">
+                                <h6 class="font-weight-bold mb-1" id="provador-ref-titulo">Corte Personalizado NewStyle</h6>
+                                <p class="small text-muted mb-1" id="provador-ref-tags">Escolha um card na Etapa 3 ou selecione um serviço abaixo.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="font-weight-bold mb-2">Serviço / Estilo Base (`prompt_ia`)</h6>
                     <div class="row">
                         {% for servico in servicos_ia %}
-                        <div class="col-12 mb-3">
+                        <div class="col-12 mb-2">
                             <div class="visagismo-service-option d-flex align-items-center {% if forloop.first %}selected{% endif %}"
                                  data-servico-id="{{ servico.pk }}"
                                  data-servico-nome="{{ servico.nome }}"
                                  data-servico-prompt="{{ servico.prompt_ia }}"
-                                 data-servico-preco="{{ servico.preco }}"
-                                 data-servico-xp="{{ servico.xp_gerado }}"
                                  role="button"
                                  tabindex="0">
                                 {% if servico.imagem_exemplo %}
@@ -759,69 +806,82 @@
                                     <img src="{% static 'img/gallery/team1.png' %}" alt="{{ servico.nome }}" class="visagismo-service-thumb mr-3">
                                 {% endif %}
                                 <div class="flex-fill">
-                                    <h6 class="mb-1 font-weight-bold">{{ servico.nome }}</h6>
+                                    <h6 class="mb-0 font-weight-bold">{{ servico.nome }}</h6>
                                     <div class="small text-muted">R$ {{ servico.preco }} • {{ servico.duracao_min }} min • +{{ servico.xp_gerado }} XP</div>
                                 </div>
                             </div>
                         </div>
                         {% empty %}
                         <div class="col-12">
-                            <div class="alert alert-warning">Nenhum serviço com <code>prompt_ia</code> cadastrado no momento.</div>
+                            <div class="alert alert-warning">Nenhum serviço com <code>prompt_ia</code> cadastrado.</div>
                         </div>
                         {% endfor %}
                     </div>
 
-                    <div class="mt-2 mb-3">
+                    <div class="mt-3 mb-3">
                         <button type="button" id="btn-aplicar-estilo" class="btn w-100">
-                            <i class="fas fa-wand-magic-sparkles mr-1"></i> Aplicar Estilo na Minha Foto
+                            <i class="fas fa-wand-magic-sparkles mr-1"></i> Simular Corte com IA na Minha Foto
                         </button>
                     </div>
 
                     <div id="provador-progress-wrap" class="d-none mb-3">
-                        <div class="small font-weight-bold mb-1">Processando mesclagem de visagismo...</div>
+                        <div class="small font-weight-bold mb-1">Enviando foto e estilo para processamento...</div>
                         <div class="progress" style="height: 8px;">
-                            <div id="provador-progress-bar" class="progress-bar bg-warning progress-bar-striped progress-bar-animated" style="width: 0%;"></div>
+                            <div id="provador-progress-bar" class="progress-bar bg-warning progress-bar-striped progress-bar-animated" style="width: 55%;"></div>
                         </div>
+                    </div>
+
+                    <div id="provador-feedback-box" class="alert alert-info small mb-0" role="status">
+                        Capture ou envie sua foto na Etapa 1 (ou clique em "Trocar Foto") e clique em <strong>Simular Corte com IA</strong>.
                     </div>
                 </div>
 
-                <!-- Comparador Antes x Depois e Ficha Técnica -->
+                <!-- Coluna Comparador Antes x Depois e Prompt -->
                 <div class="col-lg-7">
-                    <h5 class="mb-3">2. Comparador Interativo (Arraste para comparar Antes &times; Depois)</h5>
+                    <h5 class="mb-3">Comparador Interativo (Sua Foto &times; Resultado / Referência)</h5>
 
                     <div class="visagismo-compare-container mb-3" id="compare-container">
                         <div class="visagismo-compare-layer">
                             <canvas id="canvas-antes"></canvas>
-                            <span class="visagismo-compare-label visagismo-label-before">Antes (Original)</span>
+                            <span class="visagismo-compare-label visagismo-label-before">Sua Foto (Antes)</span>
                         </div>
                         <div class="visagismo-compare-layer visagismo-compare-after" id="compare-after-layer">
                             <canvas id="canvas-depois"></canvas>
-                            <span class="visagismo-compare-label visagismo-label-after">Depois (<span id="after-style-tag">Estilo IA</span>)</span>
+                            <span class="visagismo-compare-label visagismo-label-after" id="after-label-text">Resultado / Referência</span>
                         </div>
                         <div class="visagismo-compare-divider" id="compare-divider"></div>
                         <div class="visagismo-compare-handle" id="compare-handle">&#8596;</div>
                     </div>
 
-                    <div class="px-2 mb-4" style="max-width: 520px; margin: 0 auto;">
+                    <div class="px-2 mb-4" style="max-width: 540px; margin: 0 auto;">
                         <label for="compare-range" class="small text-muted d-flex justify-content-between mb-1">
-                            <span>&larr; Revelar Depois</span>
-                            <span>Arraste sobre a foto ou use o controle</span>
-                            <span>Revelar Antes &rarr;</span>
+                            <span>&larr; Revelar Resultado</span>
+                            <span>Arraste sobre a imagem ou use o controle</span>
+                            <span>Revelar Original &rarr;</span>
                         </label>
                         <input type="range" id="compare-range" class="custom-range" min="0" max="100" value="50">
                     </div>
 
-                    <!-- Ficha Técnica e Prompt -->
+                    <div id="parecer-ia-card" class="p-3 mb-3 rounded border d-none" style="background: #1d2434; color: #ffffff; border-left: 4px solid #d19f68 !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap" style="gap: 8px;">
+                            <h6 class="mb-0 font-weight-bold" style="color: #d19f68;">
+                                <i class="fas fa-magic mr-1"></i> Parecer Técnico Personalizado (Gemini IA)
+                            </h6>
+                            <span class="badge badge-warning text-dark text-uppercase">Análise Multimodal</span>
+                        </div>
+                        <div id="parecer-ia-texto" class="small" style="white-space: pre-line; line-height: 1.6; color: #f8f9fa;"></div>
+                    </div>
+
                     <div class="p-3 bg-white border rounded">
-                        <h6 class="font-weight-bold mb-2">Ficha Técnica Personalizada</h6>
+                        <h6 class="font-weight-bold mb-2">Ficha Técnica &amp; Prompt de IA</h6>
                         <div class="row small mb-3">
-                            <div class="col-sm-6 mb-1"><strong>Formato de Rosto:</strong> <span id="ficha-rosto">Oval</span></div>
-                            <div class="col-sm-6 mb-1"><strong>Curvatura do Fio:</strong> <span id="ficha-curvatura">Tipo 1 — Liso</span></div>
-                            <div class="col-sm-6 mb-1"><strong>Corte Indicado:</strong> <span id="ficha-corte">-</span></div>
-                            <div class="col-sm-6 mb-1"><strong>Barba Indicada:</strong> <span id="ficha-barba">-</span></div>
+                            <div class="col-sm-6 mb-1"><strong>Formato de Rosto:</strong> <span id="ficha-rosto">-</span></div>
+                            <div class="col-sm-6 mb-1"><strong>Curvatura do Fio:</strong> <span id="ficha-curvatura">-</span></div>
+                            <div class="col-sm-6 mb-1"><strong>Corte Escolhido:</strong> <span id="ficha-corte">-</span></div>
+                            <div class="col-sm-6 mb-1"><strong>Serviço NewStyle:</strong> <span id="ficha-servico">-</span></div>
                         </div>
 
-                        <label class="small font-weight-bold mb-1">Prompt Técnico Personalizado (IA):</label>
+                        <label class="small font-weight-bold mb-1">Prompt Técnico Pronto (Gemini / AI Studio):</label>
                         <div class="visagismo-prompt-box mb-3" id="prompt-tecnico-preview"></div>
 
                         <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 10px;">
@@ -841,6 +901,8 @@
 </section>
 
 {{ formatos_rosto|json_script:"visagismo-formatos-data" }}
+{{ curvaturas_guia|json_script:"visagismo-curvaturas-data" }}
+{{ referencias_catalogo_json|json_script:"visagismo-referencias-data" }}
 {{ servicos_catalogo_json|json_script:"visagismo-servicos-data" }}
 {% endblock %}
 
@@ -850,111 +912,80 @@
     'use strict';
 
     const FORMATOS_DATA = JSON.parse(document.getElementById('visagismo-formatos-data').textContent);
+    const CURVATURAS_DATA = JSON.parse(document.getElementById('visagismo-curvaturas-data').textContent);
+    const REFERENCIAS_DATA = JSON.parse(document.getElementById('visagismo-referencias-data').textContent);
     const SERVICOS_CATALOGO = JSON.parse(document.getElementById('visagismo-servicos-data').textContent);
+
     const DEFAULT_FALLBACK_IMG = "{% static 'img/gallery/about.png' %}";
+    const DEFAULT_REF_IMG = "{% static 'img/gallery/team1.png' %}";
+    const AGENDAR_URL = "{% url 'criar_agendamento' %}";
+    const SIMULAR_IA_URL = "{% url 'simular_provador_ia' %}";
     const FORMATO_SALVO = "{{ formato_salvo|escapejs }}";
+    const CURVATURA_SALVA = "{{ curvatura_salva|escapejs }}";
 
     const FORMATOS_MAP = {};
-    FORMATOS_DATA.forEach(function (item) {
-        FORMATOS_MAP[item.codigo] = item;
-    });
+    FORMATOS_DATA.forEach(function (item) { FORMATOS_MAP[item.codigo] = item; });
 
-    const ROSTO_RECOMENDACOES = {
+    const CURVATURAS_MAP = {};
+    CURVATURAS_DATA.forEach(function (item) { CURVATURAS_MAP[item.codigo] = item; });
+
+    const REFERENCIAS_MAP = {};
+    REFERENCIAS_DATA.forEach(function (item) { REFERENCIAS_MAP[String(item.id)] = item; });
+
+    const ROSTO_DICAS = {
         oval: {
-            cortes: 'Quase todos os estilos funcionam bem: Pompadour clássico, Taper Fade, Undercut suave ou Corte Social texturizado.',
-            barbas: 'Barba curta alinhada, cavanhaque desenhado ou barba cheia média com contornos limpos.',
-            evitar: 'Franjas muito longas e pesadas que escondam totalmente o equilíbrio natural da testa.'
+            cortes: 'Proporções equilibradas permitem Pompadour, Taper Fade, Undercut suave ou Corte Social texturizado.',
+            barbas: 'Barba curta alinhada, cavanhaque desenhado ou barba média limpa.'
         },
         quadrado: {
-            cortes: 'Degradê navalhado com topo texturizado, Executive Contour, Buzz Cut com linha limpa ou Side Part.',
-            barbas: 'Barba cerrada (stubble) ou média com queixo levemente arredondado para suavizar os ângulos.',
-            evitar: 'Laterais muito volumosas e retas que alarguem ainda mais o maxilar.'
+            cortes: 'Degradê navalhado com topo texturizado, Executive Contour ou Side Part para harmonizar os ângulos.',
+            barbas: 'Barba cerrada (stubble) ou média com queixo levemente arredondado.'
         },
         redondo: {
-            cortes: 'Topete alto, Pompadour vertical, Faux Hawk ou Degradê Alto (High Fade) para alongar visualmente o rosto.',
-            barbas: 'Barba mais alongada no queixo e bochechas mais limpas/angulares para criar definição.',
-            evitar: 'Cortes muito curtos e arredondados ou franjas retas na altura das sobrancelhas.'
+            cortes: 'Topete alto, Pompadour vertical ou High Skin Fade para alongar visualmente o rosto.',
+            barbas: 'Barba angular mais alongada no queixo e bochechas limpas.'
         },
         triangular: {
-            cortes: 'Cortes com volume controlado no topo e laterais preenchidas na altura das têmporas (Textured Crop, Franja lateral).',
-            barbas: 'Barba curta uniforme ou cavanhaque discreto para não ampliar ainda mais o terço inferior.',
-            evitar: 'Fade muito alto com topo achatado, que evidencia a largura da mandíbula.'
+            cortes: 'Textured Crop, franja lateral e volume equilibrado nas têmporas.',
+            barbas: 'Barba curta uniforme ou cavanhaque discreto.'
         },
         diamante: {
-            cortes: 'Franja texturizada, Quiff moderno, camadas médias no topo ou Taper nas laterais para equilibrar as maçãs.',
-            barbas: 'Barba cheia moderada na linha da mandíbula e queixo para preencher o terço inferior.',
-            evitar: 'Laterais excessivamente raspadas em contraste com topo pontiagudo.'
+            cortes: 'Franja texturizada, Quiff moderno ou camadas médias no topo para equilibrar as maçãs.',
+            barbas: 'Barba média preenchida na mandíbula e queixo.'
         }
     };
 
-    const FIO_RECOMENDACOES = {
-        liso: {
-            label: 'Tipo 1 — Liso (1A–1C)',
-            cortes: 'Corte Social clássico, Side Part, Slick Back, Razor Part ou Textured Crop com tesoura dentada.',
-            finalizacao: 'Pomada Matte ou pasta modeladora seca para dar textura e evitar aspecto pesado.',
-            cuidados: 'Lavagem frequente equilibrada na raiz; evite óleos em excesso perto do couro cabeludo.'
-        },
-        ondulado: {
-            label: 'Tipo 2 — Ondulado (2A–2C)',
-            cortes: 'Quiff natural, Surf Cut curto, Mid Fade com topo médio em camadas ou Taper moderno.',
-            finalizacao: 'Sea salt spray (spray salino) + pomada leve ou creme modelador de baixa fixação.',
-            cuidados: 'Seque amassando suavemente com toalha sem esfregar para preservar o desenho em "S".'
-        },
-        cacheado: {
-            label: 'Tipo 3 — Cacheado (3A–3C)',
-            cortes: 'Taper Fade com cachos definidos no topo, Curly Undercut ou Americano com volume controlado.',
-            finalizacao: 'Ativador de cachos ou creme de pentear leve com técnica de fitagem rápida.',
-            cuidados: 'Hidratação semanal e corte a seco ou com tesoura respeitando o fator de encolhimento.'
-        },
-        crespo: {
-            label: 'Tipo 4 — Crespo (4A–4C)',
-            cortes: 'Nudred (esponja), High/Mid Fade com topo geométrico, Black Power curto ou Buzz com pezinho navalhado.',
-            finalizacao: 'Esponja nudred + óleo vegetal leve (jojoba/argan) ou manteiga hidratante.',
-            cuidados: 'Hidratação intensa contínua e manutenção quinzenal do contorno na navalha.'
-        }
-    };
-
-    // Matriz completa 5 formatos x 4 curvaturas = 20 combinações
-    const COMBINACOES_MATRIZ = {
-        'oval|liso': { corte: 'Executive Contour + Taper Suave', barba: 'Barba Cerrada Alinhada', motivo: 'Mantém a simetria natural do rosto oval com caimento limpo para fios lisos.', servicoKey: 'social' },
-        'oval|ondulado': { corte: 'Quiff Ondulado com Mid Fade', barba: 'Barba Média Desenhada', motivo: 'Valoriza as ondas naturais no topo sem perder o equilíbrio facial.', servicoKey: 'degrade' },
-        'oval|cacheado': { corte: 'Taper Fade com Cachos Naturais', barba: 'Cavanhaque Moderno ou Barba Curta', motivo: 'Cachos definidos no topo trazem personalidade mantendo laterais limpas.', servicoKey: 'combo' },
-        'oval|crespo': { corte: 'Americano / Taper com Nudred', barba: 'Barba Desenhada na Navalha', motivo: 'Destaca a geometria do fio crespo preservando as proporções do rosto oval.', servicoKey: 'degrade' },
-
-        'quadrado|liso': { corte: 'Degradê Navalhado com Topo Texturizado', barba: 'Barba Curta com Queixo Suave', motivo: 'Suaviza o ângulo reto do maxilar e dá movimento moderno ao cabelo liso.', servicoKey: 'degrade' },
-        'quadrado|ondulado': { corte: 'Side Part Ondulado com Taper', barba: 'Stubble (Barba por Fazer) Alinhada', motivo: 'Equilibra a força mandibular com ondas leves e transição lateral discreta.', servicoKey: 'social' },
-        'quadrado|cacheado': { corte: 'Mid Fade com Cachos Soltos no Topo', barba: 'Barba Cheia Aparada', motivo: 'O volume arredondado dos cachos contrasta positivamente com o maxilar marcado.', servicoKey: 'combo' },
-        'quadrado|crespo': { corte: 'Low Fade com Topo Levemente Arredondado', barba: 'Barboterapia com Contorno Suave', motivo: 'Mantém presença forte do rosto quadrado com acabamento limpo e harmônico.', servicoKey: 'barboterapia' },
-
-        'redondo|liso': { corte: 'Pompadour / Topete Alto com High Fade', barba: 'Barba Angular Alongada no Queixo', motivo: 'Cria linhas verticais que alongam o rosto redondo e afinam as bochechas.', servicoKey: 'degrade' },
-        'redondo|ondulado': { corte: 'Faux Hawk Ondulado + Laterais Baixas', barba: 'Cavanhaque Alongado + Lateral Limpa', motivo: 'Direciona o volume para cima reduzindo a largura lateral percebida.', servicoKey: 'combo' },
-        'redondo|cacheado': { corte: 'High Skin Fade com Topo Alto Cacheado', barba: 'Barba Rente nas Bochechas e Cheia no Queixo', motivo: 'A altura dos cachos somada às laterais bem baixas alonga visualmente o rosto.', servicoKey: 'degrade' },
-        'redondo|crespo': { corte: 'Flat Top / Sponge High Fade Vertical', barba: 'Barba Quadrada Definida na Navalha', motivo: 'Estrutura vertical firme e ângulos marcados quebram a circularidade facial.', servicoKey: 'combo' },
-
-        'triangular|liso': { corte: 'Textured Crop com Franja Lateral', barba: 'Barba Rente Uniforme (Sem Volume Extra)', motivo: 'Adiciona largura visual na testa para compensar o maxilar mais amplo.', servicoKey: 'social' },
-        'triangular|ondulado': { corte: 'Camadas Médias nas Têmporas + Taper', barba: 'Barba Curta Discreta', motivo: 'O movimento lateral preenche o terço superior criando equilíbrio triangular invertido.', servicoKey: 'hidratacao' },
-        'triangular|cacheado': { corte: 'Low Taper com Volume Lateral Superior', barba: 'Bigode + Cavanhaque Rente', motivo: 'Mantém volume estratégico na parte superior equilibrando a linha do maxilar.', servicoKey: 'combo' },
-        'triangular|crespo': { corte: 'Low Fade com Topo Amplo nas Têmporas', barba: 'Barboterapia Rente e Limpa', motivo: 'Valoriza o volume superior sem exagerar a largura do terço inferior.', servicoKey: 'barboterapia' },
-
-        'diamante|liso': { corte: 'Franja Texturizada + Laterais em Tesoura', barba: 'Barba Média Preenchida no Maxilar', motivo: 'Suaviza as maçãs proeminentes e amplia visualmente testa e queixo.', servicoKey: 'social' },
-        'diamante|ondulado': { corte: 'Quiff Solto com Camadas Médias', barba: 'Barba Cheia Modelada na Mandíbula', motivo: 'As ondas no topo equilibram a largura central das maçãs do rosto.', servicoKey: 'combo' },
-        'diamante|cacheado': { corte: 'Cachos Médios com Franja Leve + Taper', barba: 'Barba Média Arredondada', motivo: 'Os cachos na linha frontal preenchem a testa mais estreita com naturalidade.', servicoKey: 'hidratacao' },
-        'diamante|crespo': { corte: 'Mid Taper com Contorno Frontal Suave', barba: 'Barba Preenchida no Queixo e Mandíbula', motivo: 'Dá sustentação ao terço inferior e suaviza as projeções laterais.', servicoKey: 'combo' }
+    const CURVATURA_DICAS = {
+        '1': { finalizacao: 'Pomada Matte ou pasta seca para dar textura sem pesar a raiz.', cuidados: 'Lavagem frequente equilibrada na raiz.' },
+        '2A': { finalizacao: 'Spray salino leve ou mousse para ativar ondas suaves.', cuidados: 'Evite cremes muito densos.' },
+        '2B': { finalizacao: 'Sea salt spray + pomada de baixa fixação.', cuidados: 'Seque amassando suavemente sem esfregar a toalha.' },
+        '2C': { finalizacao: 'Creme modelador leve preservando o desenho em "S".', cuidados: 'Hidratação quinzenal para controlar frizz.' },
+        '3A': { finalizacao: 'Ativador de cachos leve com finalização rápida.', cuidados: 'Corte com tesoura respeitando o caimento natural.' },
+        '3B': { finalizacao: 'Fitagem simples com creme para cachos definidos.', cuidados: 'Hidratação semanal para manter elasticidade.' },
+        '3C': { finalizacao: 'Creme umectante leve e difusor ou secagem natural.', cuidados: 'Evite pentear o cabelo seco para não perder definição.' },
+        '4A': { finalizacao: 'Esponja nudred ou creme definidor com óleo leve.', cuidados: 'Hidratação contínua e contorno regular na navalha.' },
+        '4B': { finalizacao: 'Manteiga hidratante + esponja nudred para desenho geométrico.', cuidados: 'Manutenção quinzenal do pezinho.' },
+        '4C': { finalizacao: 'Óleo vegetal leve (argan/jojoba) e modelagem com nudred.', cuidados: 'Nutrição frequente para preservar maciez e brilho.' }
     };
 
     const state = {
         face: "{{ formato_inicial|escapejs }}" || 'oval',
-        hair: 'liso',
+        hair: "{{ curvatura_inicial|escapejs }}" || '2B',
+        filterMode: "{{ modo_filtro|default:'combinado'|escapejs }}" || 'combinado',
+        referenciaId: REFERENCIAS_DATA.length ? String(REFERENCIAS_DATA[0].id) : '',
         servicoId: null,
         servicoNome: '',
         servicoPrompt: '',
         photoImg: null,
+        photoBlob: null,
+        usingProfilePhoto: false,
+        aiGeneratedImg: null,
+        refPreviewImg: null,
         cameraStream: null,
         faceLandmarker: null,
         landmarksResult: null
     };
 
-    // Inicializa primeiro servico IA disponivel
     const firstServiceCard = document.querySelector('.visagismo-service-option');
     if (firstServiceCard) {
         state.servicoId = firstServiceCard.dataset.servicoId;
@@ -962,7 +993,7 @@
         state.servicoPrompt = firstServiceCard.dataset.servicoPrompt;
     }
 
-    // Elementos DOM
+    // DOM refs
     const videoEl = document.getElementById('visagismo-video');
     const ovalGuideEl = document.getElementById('face-guide-oval');
     const canvasStage1 = document.getElementById('visagismo-canvas');
@@ -974,7 +1005,9 @@
     const inputUpload = document.getElementById('input-foto-upload');
     const inputTrocarEtapa4 = document.getElementById('input-trocar-foto-etapa4');
     const btnFotoPerfil = document.getElementById('btn-usar-foto-perfil');
+
     const inputHiddenFormato = document.getElementById('input-formato-rosto');
+    const inputHiddenCurvatura = document.getElementById('input-curvatura-cabelo');
 
     const canvasAntes = document.getElementById('canvas-antes');
     const canvasDepois = document.getElementById('canvas-depois');
@@ -983,9 +1016,24 @@
     const compareHandle = document.getElementById('compare-handle');
     const compareRange = document.getElementById('compare-range');
 
+    function getCookie(name) {
+        const value = '; ' + document.cookie;
+        const parts = value.split('; ' + name + '=');
+        if (parts.length === 2) return parts.pop().split(';').shift();
+        const csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        return csrfInput ? csrfInput.value : '';
+    }
+
     function setStatus(msg, tipo) {
         iaStatusEl.className = 'alert alert-' + (tipo || 'info') + ' small mb-0';
         iaStatusEl.textContent = msg;
+    }
+
+    function setProvadorFeedback(msg, tipo) {
+        const box = document.getElementById('provador-feedback-box');
+        if (!box) return;
+        box.className = 'alert alert-' + (tipo || 'info') + ' small mb-0';
+        box.textContent = msg;
     }
 
     function selectFace(faceCode) {
@@ -1008,36 +1056,19 @@
             savedPill.classList.toggle('d-none', !(FORMATO_SALVO && FORMATO_SALVO === faceCode));
         }
 
-        updateCatalogAndVirtualTryOn();
+        updateAllViews();
     }
 
     function selectHair(hairCode) {
-        if (!FIO_RECOMENDACOES[hairCode]) return;
+        if (!CURVATURAS_MAP[hairCode]) return;
         state.hair = hairCode;
+        inputHiddenCurvatura.value = hairCode;
 
         document.querySelectorAll('.hair-type-card').forEach(function (card) {
             card.classList.toggle('selected', card.dataset.hair === hairCode);
         });
 
-        updateCatalogAndVirtualTryOn();
-    }
-
-    function findCatalogServicesForCombo(servicoKey) {
-        if (!SERVICOS_CATALOGO.length) return [];
-        const keywords = {
-            social: ['social', 'corte'],
-            degrade: ['degrad', 'navalh'],
-            combo: ['combo', 'barba'],
-            barboterapia: ['barboterapia', 'barba'],
-            hidratacao: ['hidrata', 'corte']
-        };
-        const keys = keywords[servicoKey] || ['corte'];
-        const sorted = SERVICOS_CATALOGO.slice().sort(function (a, b) {
-            const aMatch = keys.some(function (k) { return a.nome.toLowerCase().includes(k); }) ? 0 : 1;
-            const bMatch = keys.some(function (k) { return b.nome.toLowerCase().includes(k); }) ? 0 : 1;
-            return aMatch - bMatch;
-        });
-        return sorted.slice(0, 3);
+        updateAllViews();
     }
 
     function selectServiceOptionById(servicoId) {
@@ -1052,135 +1083,210 @@
             state.servicoId = matched.dataset.servicoId;
             state.servicoNome = matched.dataset.servicoNome;
             state.servicoPrompt = matched.dataset.servicoPrompt;
-            updateCatalogAndVirtualTryOn();
         }
     }
 
-    function selectBestServiceForCombo(servicoKey) {
-        const matches = findCatalogServicesForCombo(servicoKey);
-        const withPrompt = matches.find(function (s) { return s.prompt_ia && s.prompt_ia.trim(); });
-        if (withPrompt) {
-            selectServiceOptionById(withPrompt.id);
-        }
-    }
+    function selectReference(refId) {
+        const ref = REFERENCIAS_MAP[String(refId)];
+        if (!ref) return;
+        state.referenciaId = String(ref.id);
+        state.aiGeneratedImg = null;
 
-    function updateCatalogAndVirtualTryOn() {
-        const faceInfo = FORMATOS_MAP[state.face];
-        const faceRec = ROSTO_RECOMENDACOES[state.face];
-        const hairRec = FIO_RECOMENDACOES[state.hair];
-        const comboKey = state.face + '|' + state.hair;
-        const combo = COMBINACOES_MATRIZ[comboKey] || COMBINACOES_MATRIZ['oval|liso'];
+        document.querySelectorAll('.visagismo-ref-card').forEach(function (card) {
+            card.classList.toggle('selected', card.dataset.refId === String(ref.id));
+        });
 
-        // Badges & Tabs
-        document.getElementById('badge-combinacao-ativa').textContent =
-            'Rosto ' + faceInfo.nome + ' + ' + hairRec.label.split(' (')[0];
+        document.getElementById('provador-ref-titulo').textContent = ref.titulo;
+        document.getElementById('provador-ref-tags').textContent =
+            ref.formato_label + ' • ' + ref.curvatura_label;
+        document.getElementById('ref-selecionada-badge').textContent = 'Ativa';
+        document.getElementById('provador-ref-img').src = ref.imagem_url || DEFAULT_REF_IMG;
 
-        document.getElementById('rec-rosto-cortes').textContent = faceRec.cortes;
-        document.getElementById('rec-rosto-barbas').textContent = faceRec.barbas;
-        document.getElementById('rec-rosto-evitar').textContent = faceRec.evitar;
-
-        document.getElementById('rec-fio-cortes').textContent = hairRec.cortes;
-        document.getElementById('rec-fio-finalizacao').textContent = hairRec.finalizacao;
-        document.getElementById('rec-fio-cuidados').textContent = hairRec.cuidados;
-
-        document.getElementById('comb-titulo-par').textContent =
-            'Rosto ' + faceInfo.nome + ' + ' + hairRec.label;
-        document.getElementById('comb-corte-principal').textContent = combo.corte;
-        document.getElementById('comb-barba-ideal').textContent = combo.barba;
-        document.getElementById('comb-justificativa').textContent = combo.motivo;
-
-        const btnTestComb = document.getElementById('btn-testar-combinacao');
-        if (btnTestComb) {
-            btnTestComb.dataset.servicoKey = combo.servicoKey;
+        if (ref.servico_id) {
+            selectServiceOptionById(ref.servico_id);
         }
 
-        // Render servicos recomendados no catalogo
-        const container = document.getElementById('comb-servicos-container');
-        if (container && SERVICOS_CATALOGO.length) {
-            const recommended = findCatalogServicesForCombo(combo.servicoKey);
-            container.innerHTML = '';
-            recommended.forEach(function (srv) {
-                const col = document.createElement('div');
-                col.className = 'col-md-4 mb-3';
-                const card = document.createElement('div');
-                card.className = 'p-3 bg-white border rounded h-100 d-flex flex-column justify-content-between';
-
-                const top = document.createElement('div');
-                const title = document.createElement('h6');
-                title.className = 'font-weight-bold mb-1';
-                title.textContent = srv.nome;
-                const desc = document.createElement('p');
-                desc.className = 'small text-muted mb-2';
-                desc.textContent = srv.descricao.length > 90 ? srv.descricao.slice(0, 87) + '...' : srv.descricao;
-                top.appendChild(title);
-                top.appendChild(desc);
-
-                const bottom = document.createElement('div');
-                const price = document.createElement('p');
-                price.className = 'small font-weight-bold mb-2';
-                price.textContent = 'R$ ' + srv.preco + ' • ' + srv.duracao_min + ' min • +' + srv.xp_gerado + ' XP';
-
-                const actions = document.createElement('div');
-                actions.className = 'd-flex flex-wrap';
-                actions.style.gap = '8px';
-
-                const agendarLink = document.createElement('a');
-                agendarLink.href = "{% url 'criar_agendamento' %}";
-                agendarLink.className = 'visagismo-btn-sec';
-                agendarLink.textContent = 'Agendar';
-                actions.appendChild(agendarLink);
-
-                if (srv.prompt_ia) {
-                    const testBtn = document.createElement('button');
-                    testBtn.type = 'button';
-                    testBtn.className = 'visagismo-btn-outline';
-                    testBtn.textContent = 'Testar no Provador IA';
-                    testBtn.addEventListener('click', function () {
-                        selectServiceOptionById(srv.id);
-                        scrollToStage4AndApply();
-                    });
-                    actions.appendChild(testBtn);
-                }
-
-                bottom.appendChild(price);
-                bottom.appendChild(actions);
-                card.appendChild(top);
-                card.appendChild(bottom);
-                col.appendChild(card);
-                container.appendChild(col);
-            });
+        if (ref.imagem_url) {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = function () {
+                state.refPreviewImg = img;
+                renderVirtualTryOnCanvases();
+            };
+            img.src = ref.imagem_url;
+        } else {
+            state.refPreviewImg = null;
         }
 
-        // Atualiza Ficha Técnica e Prompt na Etapa 4
-        document.getElementById('ficha-rosto').textContent = faceInfo.nome;
-        document.getElementById('ficha-curvatura').textContent = hairRec.label;
-        document.getElementById('ficha-corte').textContent = combo.corte;
-        document.getElementById('ficha-barba').textContent = combo.barba;
-        document.getElementById('after-style-tag').textContent = state.servicoNome || combo.corte;
-
-        const basePrompt = state.servicoPrompt || 'Modern tailored barbershop haircut with sharp hairline.';
-        const fullPrompt = basePrompt +
-            ' | Face shape: ' + faceInfo.nome +
-            ' | Hair curvature: ' + hairRec.label +
-            ' | Recommended cut: ' + combo.corte +
-            ' | Recommended beard: ' + combo.barba +
-            ', photorealistic barbershop lighting.';
-        document.getElementById('prompt-tecnico-preview').textContent = fullPrompt;
-
+        updateTechnicalPrompt();
         renderVirtualTryOnCanvases();
     }
 
-    function stopCamera() {
-        if (state.cameraStream) {
-            state.cameraStream.getTracks().forEach(function (t) { t.stop(); });
-            state.cameraStream = null;
+    function renderCatalogGrid() {
+        const grid = document.getElementById('catalogo-referencias-grid');
+        const counter = document.getElementById('catalogo-contador');
+        if (!grid) return;
+
+        let filtered = REFERENCIAS_DATA.slice();
+        if (state.filterMode === 'combinado') {
+            filtered = filtered.filter(function (r) {
+                return r.formato_rosto === state.face && r.curvatura_cabelo === state.hair;
+            });
+        } else if (state.filterMode === 'rosto') {
+            filtered = filtered.filter(function (r) {
+                return r.formato_rosto === state.face;
+            });
+        } else if (state.filterMode === 'curvatura') {
+            filtered = filtered.filter(function (r) {
+                return r.curvatura_cabelo === state.hair;
+            });
         }
-        videoEl.srcObject = null;
-        videoEl.classList.add('d-none');
-        ovalGuideEl.classList.add('d-none');
-        btnCapturar.classList.add('d-none');
-        btnFecharCam.classList.add('d-none');
-        btnAbrirCam.classList.remove('d-none');
+
+        if (counter) {
+            counter.textContent = 'Exibindo ' + filtered.length + ' referência(s)';
+        }
+
+        grid.innerHTML = '';
+        if (!filtered.length) {
+            const emptyCol = document.createElement('div');
+            emptyCol.className = 'col-12';
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-info mb-0';
+            alert.innerHTML = 'Nenhuma referência cadastrada para esta combinação exata. Experimente filtrar por <strong>Apenas Formato de Rosto</strong>, <strong>Apenas Curvatura</strong> ou <strong>Todos os Cortes</strong>.';
+            emptyCol.appendChild(alert);
+            grid.appendChild(emptyCol);
+            return;
+        }
+
+        filtered.forEach(function (ref) {
+            const col = document.createElement('div');
+            col.className = 'col-md-6 col-lg-4 mb-4';
+
+            const card = document.createElement('div');
+            card.className = 'visagismo-ref-card' + (String(ref.id) === state.referenciaId ? ' selected' : '');
+            card.dataset.refId = String(ref.id);
+
+            if (ref.imagem_url) {
+                const img = document.createElement('img');
+                img.src = ref.imagem_url;
+                img.alt = ref.titulo;
+                img.className = 'visagismo-ref-img';
+                card.appendChild(img);
+            } else {
+                const ph = document.createElement('div');
+                ph.className = 'visagismo-ref-placeholder';
+                ph.innerHTML = '<i class="fas fa-cut"></i>';
+                card.appendChild(ph);
+            }
+
+            const body = document.createElement('div');
+            body.className = 'p-3 d-flex flex-column flex-fill justify-content-between';
+
+            const top = document.createElement('div');
+            const badges = document.createElement('div');
+            badges.className = 'mb-2';
+            const b1 = document.createElement('span');
+            b1.className = 'badge badge-dark text-uppercase mr-1';
+            b1.textContent = ref.formato_label;
+            const b2 = document.createElement('span');
+            b2.className = 'badge badge-warning text-dark text-uppercase';
+            b2.textContent = 'Curvatura ' + ref.curvatura_cabelo;
+            badges.appendChild(b1);
+            badges.appendChild(b2);
+
+            const title = document.createElement('h5');
+            title.className = 'font-weight-bold mb-1';
+            title.textContent = ref.titulo;
+
+            const desc = document.createElement('p');
+            desc.className = 'small text-muted mb-2';
+            desc.textContent = ref.descricao;
+
+            top.appendChild(badges);
+            top.appendChild(title);
+            top.appendChild(desc);
+
+            if (ref.servico_nome) {
+                const srvP = document.createElement('p');
+                srvP.className = 'small font-weight-bold mb-2';
+                srvP.textContent = 'Serviço: ' + ref.servico_nome + ' — R$ ' + ref.servico_preco + ' (+' + ref.servico_xp + ' XP)';
+                top.appendChild(srvP);
+            }
+
+            const actions = document.createElement('div');
+            actions.className = 'd-flex flex-wrap mt-2';
+            actions.style.gap = '8px';
+
+            const testBtn = document.createElement('button');
+            testBtn.type = 'button';
+            testBtn.className = 'btn btn-sm';
+            testBtn.textContent = 'Testar este corte no Provador IA';
+            testBtn.addEventListener('click', function () {
+                selectReference(ref.id);
+                const etapa4 = document.getElementById('etapa-4');
+                if (etapa4) etapa4.scrollIntoView({ behavior: 'smooth' });
+            });
+
+            const agendarLink = document.createElement('a');
+            agendarLink.href = AGENDAR_URL;
+            agendarLink.className = 'visagismo-btn-outline';
+            agendarLink.textContent = 'Agendar';
+
+            actions.appendChild(testBtn);
+            actions.appendChild(agendarLink);
+
+            body.appendChild(top);
+            body.appendChild(actions);
+            card.appendChild(body);
+            col.appendChild(card);
+            grid.appendChild(col);
+        });
+    }
+
+    function updateTechnicalPrompt() {
+        const faceInfo = FORMATOS_MAP[state.face];
+        const hairInfo = CURVATURAS_MAP[state.hair];
+        const ref = REFERENCIAS_MAP[state.referenciaId];
+
+        document.getElementById('ficha-rosto').textContent = faceInfo ? faceInfo.nome : state.face;
+        document.getElementById('ficha-curvatura').textContent = hairInfo ? hairInfo.nome : state.hair;
+        document.getElementById('ficha-corte').textContent = ref ? ref.titulo : (state.servicoNome || 'Estilo Personalizado');
+        document.getElementById('ficha-servico').textContent = state.servicoNome || (ref && ref.servico_nome) || 'Consultoria Visagismo';
+
+        const partes = [
+            'Realistic barbershop virtual hair and beard try-on. Preserve exact face identity, skin tone, and background.',
+        ];
+        if (ref) partes.push('Reference haircut: ' + ref.titulo + '. ' + ref.descricao);
+        if (state.servicoPrompt) partes.push('Technical styling: ' + state.servicoPrompt);
+        partes.push('Client face shape: ' + (faceInfo ? faceInfo.nome : state.face) + '.');
+        partes.push('Hair curvature: ' + (hairInfo ? hairInfo.nome : state.hair) + '.');
+
+        document.getElementById('prompt-tecnico-preview').textContent = partes.join(' ');
+    }
+
+    function updateAllViews() {
+        const faceInfo = FORMATOS_MAP[state.face];
+        const hairInfo = CURVATURAS_MAP[state.hair];
+        const rostoDica = ROSTO_DICAS[state.face] || ROSTO_DICAS.oval;
+        const fioDica = CURVATURA_DICAS[state.hair] || CURVATURA_DICAS['2B'];
+
+        document.getElementById('resumo-selecao-perfil').textContent =
+            'Rosto ' + faceInfo.nome + ' + ' + hairInfo.nome;
+
+        document.getElementById('badge-combinacao-ativa').textContent =
+            'Rosto ' + faceInfo.nome + ' + Curvatura ' + state.hair;
+
+        document.getElementById('guia-rosto-titulo').textContent = faceInfo.nome;
+        document.getElementById('rec-rosto-cortes').textContent = rostoDica.cortes;
+        document.getElementById('rec-rosto-barbas').textContent = rostoDica.barbas;
+
+        document.getElementById('guia-curv-titulo').textContent = hairInfo.nome;
+        document.getElementById('rec-fio-finalizacao').textContent = fioDica.finalizacao;
+        document.getElementById('rec-fio-cuidados').textContent = fioDica.cuidados;
+
+        renderCatalogGrid();
+        updateTechnicalPrompt();
+        renderVirtualTryOnCanvases();
     }
 
     function drawImageCover(ctx, img, w, h) {
@@ -1217,23 +1323,18 @@
                 sh = img.width / boxRatio;
                 sy = (img.height - sh) / 2;
             }
-
-            function mapPt(pt) {
-                const px = pt.x * img.width;
-                const py = pt.y * img.height;
+            const mapPt = function (pt) {
                 return {
-                    x: ((px - sx) / sw) * w,
-                    y: ((py - sy) / sh) * h
+                    x: ((pt.x * img.width - sx) / sw) * w,
+                    y: ((pt.y * img.height - sy) / sh) * h
                 };
-            }
-
+            };
             const pairs = [
-                [54, 284, '#38bdf8'],   // Testa
-                [234, 454, '#d19f68'],  // Maçãs
-                [172, 397, '#10b981'],  // Mandíbula
-                [10, 152, '#f59e0b']    // Altura
+                [54, 284, '#38bdf8'],
+                [234, 454, '#d19f68'],
+                [172, 397, '#10b981'],
+                [10, 152, '#f59e0b']
             ];
-
             pairs.forEach(function (pair) {
                 const p1 = mapPt(landmarks[pair[0]]);
                 const p2 = mapPt(landmarks[pair[1]]);
@@ -1243,7 +1344,6 @@
                 ctx.moveTo(p1.x, p1.y);
                 ctx.lineTo(p2.x, p2.y);
                 ctx.stroke();
-
                 [p1, p2].forEach(function (p) {
                     ctx.fillStyle = pair[2];
                     ctx.beginPath();
@@ -1258,10 +1358,8 @@
     }
 
     function renderVirtualTryOnCanvases() {
-        const img = state.photoImg;
-        const w = 520;
-        const h = 390;
-
+        const w = 540;
+        const h = 405;
         canvasAntes.width = w;
         canvasAntes.height = h;
         canvasDepois.width = w;
@@ -1270,86 +1368,36 @@
         const ctxAntes = canvasAntes.getContext('2d');
         const ctxDepois = canvasDepois.getContext('2d');
 
-        if (!img) return;
-
-        ctxAntes.clearRect(0, 0, w, h);
-        drawImageCover(ctxAntes, img, w, h);
-
-        // Renderiza "Depois" com tratamento visual de visagismo + sobreposição de contorno de corte e barba
-        ctxDepois.clearRect(0, 0, w, h);
-        ctxDepois.save();
-        ctxDepois.filter = 'contrast(1.08) saturate(1.12) brightness(1.03)';
-        drawImageCover(ctxDepois, img, w, h);
-        ctxDepois.restore();
-
-        // Vinheta sutil de estúdio
-        const grad = ctxDepois.createRadialGradient(w / 2, h / 2, h * 0.25, w / 2, h / 2, w * 0.72);
-        grad.addColorStop(0, 'rgba(0,0,0,0)');
-        grad.addColorStop(1, 'rgba(22,22,26,0.38)');
-        ctxDepois.fillStyle = grad;
-        ctxDepois.fillRect(0, 0, w, h);
-
-        // Calcula centro/escala facial aproximada (usando landmarks reais se disponíveis)
-        let cx = w * 0.5;
-        let cy = h * 0.46;
-        let fw = w * 0.34;
-        let fh = h * 0.46;
-
-        if (state.landmarksResult && state.landmarksResult.length >= 455) {
-            const lm = state.landmarksResult;
-            const imgRatio = img.width / img.height;
-            const boxRatio = w / h;
-            let sx = 0, sy = 0, sw = img.width, sh = img.height;
-            if (imgRatio > boxRatio) {
-                sw = img.height * boxRatio;
-                sx = (img.width - sw) / 2;
-            } else {
-                sh = img.width / boxRatio;
-                sy = (img.height - sh) / 2;
-            }
-            const mapX = function (nx) { return ((nx * img.width - sx) / sw) * w; };
-            const mapY = function (ny) { return ((ny * img.height - sy) / sh) * h; };
-
-            const leftCheek = mapX(lm[234].x);
-            const rightCheek = mapX(lm[454].x);
-            const topHead = mapY(lm[10].y);
-            const chin = mapY(lm[152].y);
-
-            cx = (leftCheek + rightCheek) / 2;
-            cy = (topHead + chin) / 2;
-            fw = Math.max(80, Math.abs(rightCheek - leftCheek));
-            fh = Math.max(100, Math.abs(chin - topHead));
+        if (state.photoImg) {
+            ctxAntes.clearRect(0, 0, w, h);
+            drawImageCover(ctxAntes, state.photoImg, w, h);
         }
 
-        // Sobreposição estilizada de moldura de corte & barba NewStyle
-        ctxDepois.save();
-        ctxDepois.strokeStyle = 'rgba(209, 159, 104, 0.85)';
-        ctxDepois.lineWidth = 2.5;
-        ctxDepois.setLineDash([6, 4]);
+        ctxDepois.clearRect(0, 0, w, h);
+        if (state.aiGeneratedImg) {
+            drawImageCover(ctxDepois, state.aiGeneratedImg, w, h);
+            document.getElementById('after-label-text').textContent = 'IA Generativa Gemini';
+            return;
+        }
 
-        // Arco superior sugerindo altura/volume do corte conforme formato + curvatura
-        const topLift = (state.face === 'redondo' || state.hair === 'crespo' || state.hair === 'cacheado') ? 0.34 : 0.24;
-        ctxDepois.beginPath();
-        ctxDepois.ellipse(cx, cy - fh * 0.42, fw * 0.56, fh * topLift, 0, Math.PI, 0, false);
-        ctxDepois.stroke();
+        if (state.refPreviewImg) {
+            drawImageCover(ctxDepois, state.refPreviewImg, w, h);
+            const ref = REFERENCIAS_MAP[state.referenciaId];
+            document.getElementById('after-label-text').textContent = 'Referência: ' + (ref ? ref.titulo : 'Corte');
+            return;
+        }
 
-        // Contorno inferior sugerindo desenho da barba ideal
-        ctxDepois.beginPath();
-        ctxDepois.ellipse(cx, cy + fh * 0.28, fw * 0.46, fh * 0.28, 0, 0.1 * Math.PI, 0.9 * Math.PI, false);
-        ctxDepois.stroke();
-        ctxDepois.restore();
-
-        // Selo discreto inferior com corte aplicado
-        const combo = COMBINACOES_MATRIZ[state.face + '|' + state.hair] || COMBINACOES_MATRIZ['oval|liso'];
-        ctxDepois.fillStyle = 'rgba(29, 36, 52, 0.86)';
-        ctxDepois.fillRect(12, h - 42, w - 24, 30);
-        ctxDepois.fillStyle = '#d19f68';
-        ctxDepois.font = 'bold 12px Poppins, sans-serif';
-        ctxDepois.fillText('Simulação Visagismo: ' + (state.servicoNome || combo.corte), 22, h - 22);
+        if (state.photoImg) {
+            ctxDepois.save();
+            ctxDepois.filter = 'contrast(1.07) saturate(1.1)';
+            drawImageCover(ctxDepois, state.photoImg, w, h);
+            ctxDepois.restore();
+            document.getElementById('after-label-text').textContent = state.servicoNome || 'Estilo Simulado';
+        }
     }
 
     async function analyzeWithMediaPipe(img) {
-        setStatus('Analisando proporções faciais com IA...', 'info');
+        setStatus('Analisando proporções faciais...', 'info');
         try {
             const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
             if (!state.faceLandmarker) {
@@ -1369,20 +1417,15 @@
             if (!result || !result.faceLandmarks || !result.faceLandmarks.length) {
                 state.landmarksResult = null;
                 renderStage1Canvas(img, null);
-                setStatus('Não foi possível detectar um rosto nítido na imagem. Use o Manual Interativo ao lado para escolher seu formato.', 'warning');
-                renderVirtualTryOnCanvases();
+                setStatus('Foto carregada! Sem rosto nítido para detecção automática; selecione no Guia Visual ao lado.', 'warning');
                 return;
             }
 
             const lm = result.faceLandmarks[0];
             state.landmarksResult = lm;
-
             const dist = function (i, j) {
-                const dx = (lm[i].x - lm[j].x) * img.width;
-                const dy = (lm[i].y - lm[j].y) * img.height;
-                return Math.hypot(dx, dy);
+                return Math.hypot((lm[i].x - lm[j].x) * img.width, (lm[i].y - lm[j].y) * img.height);
             };
-
             const foreheadW = dist(54, 284);
             const cheekW = dist(234, 454);
             const jawW = dist(172, 397);
@@ -1393,34 +1436,48 @@
             const foreheadToJaw = foreheadW / Math.max(jawW, 1);
 
             let detected = 'oval';
-            if (hwRatio < 1.18 && jawToCheek < 0.88) {
+            if (hwRatio < 1.16 && jawToCheek < 0.87) {
                 detected = 'redondo';
-            } else if (jawToCheek >= 0.88 && hwRatio <= 1.32) {
+            } else if (jawToCheek >= 0.87 && hwRatio <= 1.32) {
                 detected = 'quadrado';
             } else if (foreheadToJaw < 0.86) {
                 detected = 'triangular';
             } else if (cheekW > foreheadW * 1.14 && cheekW > jawW * 1.18) {
                 detected = 'diamante';
-            } else {
-                detected = 'oval';
             }
 
             renderStage1Canvas(img, lm);
             selectFace(detected);
             setStatus(
-                'Rosto detectado como ' + FORMATOS_MAP[detected].nome +
-                ' (proporção altura/largura ' + hwRatio.toFixed(2) + '). Confira ou ajuste no manual ao lado.',
+                'Assistente detectou formato ' + FORMATOS_MAP[detected].nome +
+                ' (razão ' + hwRatio.toFixed(2) + '). Confirme ou ajuste no Guia Visual.',
                 'success'
             );
         } catch (err) {
             state.landmarksResult = null;
             renderStage1Canvas(img, null);
-            setStatus('Modo offline/fallback ativo: foto carregada! Selecione seu formato de rosto no Manual Interativo ao lado.', 'warning');
-            renderVirtualTryOnCanvases();
+            setStatus('Foto carregada! Caso o modo automático esteja offline, selecione seu formato no Guia Visual.', 'info');
         }
     }
 
-    function loadPhotoFromUrl(url, runAnalysis) {
+    function stopCamera() {
+        if (state.cameraStream) {
+            state.cameraStream.getTracks().forEach(function (t) { t.stop(); });
+            state.cameraStream = null;
+        }
+        videoEl.srcObject = null;
+        videoEl.classList.add('d-none');
+        ovalGuideEl.classList.add('d-none');
+        btnCapturar.classList.add('d-none');
+        btnFecharCam.classList.add('d-none');
+        btnAbrirCam.classList.remove('d-none');
+    }
+
+    function loadPhotoUrl(url, runAnalysis, blobOrFile, isProfile) {
+        state.aiGeneratedImg = null;
+        if (blobOrFile !== undefined) state.photoBlob = blobOrFile;
+        state.usingProfilePhoto = Boolean(isProfile);
+
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = function () {
@@ -1439,16 +1496,15 @@
         const reader = new FileReader();
         reader.onload = function (ev) {
             stopCamera();
-            loadPhotoFromUrl(ev.target.result, true);
+            loadPhotoUrl(ev.target.result, true, file, false);
         };
         reader.readAsDataURL(file);
     }
 
-    // Eventos Etapa 1
     if (btnAbrirCam) {
         btnAbrirCam.addEventListener('click', async function () {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                setStatus('Seu navegador não suporta acesso direto à câmera. Envie uma foto pelo botão abaixo.', 'warning');
+                setStatus('Câmera indisponível neste navegador. Envie uma foto pelo botão abaixo.', 'warning');
                 return;
             }
             try {
@@ -1461,9 +1517,9 @@
                 btnCapturar.classList.remove('d-none');
                 btnFecharCam.classList.remove('d-none');
                 btnAbrirCam.classList.add('d-none');
-                setStatus('Posicione seu rosto dentro da guia oval e clique em "Capturar Foto".', 'info');
+                setStatus('Centralize o rosto na guia oval e clique em "Capturar Foto".', 'info');
             } catch (e) {
-                setStatus('Permissão da câmera negada ou indisponível. Envie uma foto ou use o Manual Interativo.', 'warning');
+                setStatus('Câmera bloqueada ou indisponível. Envie uma foto ou use o Guia Visual.', 'warning');
             }
         });
     }
@@ -1471,120 +1527,153 @@
     if (btnCapturar) {
         btnCapturar.addEventListener('click', function () {
             if (!videoEl.videoWidth) return;
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = videoEl.videoWidth;
-            tempCanvas.height = videoEl.videoHeight;
-            tempCanvas.getContext('2d').drawImage(videoEl, 0, 0);
-            const dataUrl = tempCanvas.toDataURL('image/png');
-            stopCamera();
-            loadPhotoFromUrl(dataUrl, true);
+            const temp = document.createElement('canvas');
+            temp.width = videoEl.videoWidth;
+            temp.height = videoEl.videoHeight;
+            temp.getContext('2d').drawImage(videoEl, 0, 0);
+            temp.toBlob(function (blob) {
+                const dataUrl = temp.toDataURL('image/jpeg', 0.92);
+                stopCamera();
+                loadPhotoUrl(dataUrl, true, blob, false);
+            }, 'image/jpeg', 0.92);
         });
     }
 
     if (btnFecharCam) {
         btnFecharCam.addEventListener('click', function () {
             stopCamera();
-            if (!state.photoImg) {
-                placeholderEl.classList.remove('d-none');
-            } else {
-                canvasStage1.classList.remove('d-none');
-            }
+            if (!state.photoImg) placeholderEl.classList.remove('d-none');
+            else canvasStage1.classList.remove('d-none');
         });
     }
 
     if (inputUpload) {
-        inputUpload.addEventListener('change', function (e) {
-            handleFileUpload(e.target.files[0]);
-        });
+        inputUpload.addEventListener('change', function (e) { handleFileUpload(e.target.files[0]); });
     }
-
     if (inputTrocarEtapa4) {
-        inputTrocarEtapa4.addEventListener('change', function (e) {
-            handleFileUpload(e.target.files[0]);
-        });
+        inputTrocarEtapa4.addEventListener('change', function (e) { handleFileUpload(e.target.files[0]); });
     }
-
     if (btnFotoPerfil) {
         btnFotoPerfil.addEventListener('click', function () {
             stopCamera();
-            loadPhotoFromUrl(btnFotoPerfil.dataset.profileUrl, true);
+            loadPhotoUrl(btnFotoPerfil.dataset.profileUrl, true, null, true);
         });
     }
 
     document.querySelectorAll('.face-shape-card').forEach(function (card) {
         card.addEventListener('click', function () { selectFace(card.dataset.face); });
         card.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                selectFace(card.dataset.face);
-            }
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectFace(card.dataset.face); }
         });
     });
 
-    // Eventos Etapa 2
     document.querySelectorAll('.hair-type-card').forEach(function (card) {
         card.addEventListener('click', function () { selectHair(card.dataset.hair); });
         card.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                selectHair(card.dataset.hair);
-            }
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectHair(card.dataset.hair); }
         });
     });
 
-    // Eventos Etapa 3 -> Etapa 4
-    function scrollToStage4AndApply() {
-        const etapa4 = document.getElementById('etapa-4');
-        if (etapa4) {
-            etapa4.scrollIntoView({ behavior: 'smooth' });
-        }
-        triggerTryOnAnimation();
-    }
-
-    document.querySelectorAll('.btn-testar-provador').forEach(function (btn) {
+    document.querySelectorAll('.visagismo-filter-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            const combo = COMBINACOES_MATRIZ[state.face + '|' + state.hair] || COMBINACOES_MATRIZ['oval|liso'];
-            selectBestServiceForCombo(combo.servicoKey);
-            scrollToStage4AndApply();
+            state.filterMode = btn.dataset.filterMode;
+            document.querySelectorAll('.visagismo-filter-btn').forEach(function (b) {
+                b.classList.toggle('active', b === btn);
+            });
+            renderCatalogGrid();
         });
     });
 
-    // Eventos Etapa 4
     document.querySelectorAll('.visagismo-service-option').forEach(function (card) {
         card.addEventListener('click', function () {
             selectServiceOptionById(card.dataset.servicoId);
-        });
-        card.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                selectServiceOptionById(card.dataset.servicoId);
-            }
+            updateTechnicalPrompt();
         });
     });
 
-    function triggerTryOnAnimation() {
-        const wrap = document.getElementById('provador-progress-wrap');
-        const bar = document.getElementById('provador-progress-bar');
-        if (!wrap || !bar) {
-            renderVirtualTryOnCanvases();
-            return;
-        }
-        wrap.classList.remove('d-none');
-        bar.style.width = '20%';
-        setTimeout(function () { bar.style.width = '70%'; }, 180);
-        setTimeout(function () {
-            bar.style.width = '100%';
-            renderVirtualTryOnCanvases();
-            setTimeout(function () {
-                wrap.classList.add('d-none');
-                bar.style.width = '0%';
-            }, 250);
-        }, 480);
-    }
+    // Chamada ao Endpoint /visagismo/simular-ia/
+    const btnAplicar = document.getElementById('btn-aplicar-estilo');
+    if (btnAplicar) {
+        btnAplicar.addEventListener('click', async function () {
+            if (!state.photoBlob && !state.usingProfilePhoto) {
+                setProvadorFeedback('Capture uma selfie ou envie uma foto do seu rosto antes de simular com IA.', 'warning');
+                return;
+            }
 
-    const btnAplicarEstilo = document.getElementById('btn-aplicar-estilo');
-    if (btnAplicarEstilo) {
-        btnAplicarEstilo.addEventListener('click', triggerTryOnAnimation);
+            const progressWrap = document.getElementById('provador-progress-wrap');
+            const modoBadge = document.getElementById('provador-modo-badge');
+            const parecerCard = document.getElementById('parecer-ia-card');
+            const parecerTexto = document.getElementById('parecer-ia-texto');
+            if (parecerCard) parecerCard.classList.add('d-none');
+            progressWrap.classList.remove('d-none');
+            btnAplicar.disabled = true;
+
+            const formData = new FormData();
+            if (state.photoBlob) {
+                const fname = state.photoBlob.name || 'selfie.jpg';
+                formData.append('foto_cliente', state.photoBlob, fname);
+            } else if (state.usingProfilePhoto) {
+                formData.append('usar_foto_perfil', '1');
+            }
+            if (state.referenciaId) formData.append('referencia_id', state.referenciaId);
+            if (state.servicoId) formData.append('servico_id', state.servicoId);
+            formData.append('formato_rosto', state.face);
+            formData.append('curvatura_cabelo', state.hair);
+
+            try {
+                const resp = await fetch(SIMULAR_IA_URL, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                    body: formData
+                });
+                const data = await resp.json();
+
+                if (!resp.ok || !data.ok) {
+                    setProvadorFeedback(data.erro || 'Não foi possível processar a simulação.', 'danger');
+                    return;
+                }
+
+                if (data.prompt_utilizado) {
+                    document.getElementById('prompt-tecnico-preview').textContent = data.prompt_utilizado;
+                }
+
+                if (data.modo === 'ia_real' && data.imagem_base64) {
+                    const aiImg = new Image();
+                    aiImg.onload = function () {
+                        state.aiGeneratedImg = aiImg;
+                        renderVirtualTryOnCanvases();
+                    };
+                    aiImg.src = data.imagem_base64;
+                    modoBadge.className = 'badge badge-success px-3 py-2 text-uppercase';
+                    modoBadge.textContent = 'IA Generativa Gemini';
+                    setProvadorFeedback('Simulação neural gerada com sucesso! Arraste o comparador para ver o Antes e Depois.', 'success');
+                } else if (data.modo === 'consultoria_ia' && data.parecer_ia) {
+                    state.aiGeneratedImg = null;
+                    renderVirtualTryOnCanvases();
+                    if (parecerCard && parecerTexto) {
+                        parecerTexto.textContent = data.parecer_ia;
+                        parecerCard.classList.remove('d-none');
+                    }
+                    modoBadge.className = 'badge badge-info px-3 py-2 text-uppercase';
+                    modoBadge.textContent = 'Consultoria IA Gemini';
+                    setProvadorFeedback(
+                        data.mensagem || 'Parecer técnico personalizado gerado pela IA Gemini! Confira abaixo e compare os estilos.',
+                        'success'
+                    );
+                } else {
+                    state.aiGeneratedImg = null;
+                    renderVirtualTryOnCanvases();
+                    modoBadge.className = 'badge badge-warning text-dark px-3 py-2 text-uppercase';
+                    modoBadge.textContent = 'Simulação Assistida';
+                    setProvadorFeedback(data.mensagem || 'Modo demonstração ativo.', 'warning');
+                }
+            } catch (err) {
+                setProvadorFeedback('Erro de comunicação ao simular. Verifique sua conexão e tente novamente.', 'danger');
+            } finally {
+                progressWrap.classList.add('d-none');
+                btnAplicar.disabled = false;
+            }
+        });
     }
 
     function updateCompareSlider(percent) {
@@ -1595,32 +1684,21 @@
     }
 
     if (compareRange) {
-        compareRange.addEventListener('input', function (e) {
-            updateCompareSlider(e.target.value);
-        });
+        compareRange.addEventListener('input', function (e) { updateCompareSlider(e.target.value); });
     }
-
     const compareContainer = document.getElementById('compare-container');
     if (compareContainer) {
-        let draggingCompare = false;
-        const updateFromPointer = function (clientX) {
+        let dragging = false;
+        const updateFromPtr = function (x) {
             const rect = compareContainer.getBoundingClientRect();
             if (!rect.width) return;
-            const pct = ((clientX - rect.left) / rect.width) * 100;
-            const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-            if (compareRange) compareRange.value = clamped;
-            updateCompareSlider(clamped);
+            const pct = Math.max(0, Math.min(100, Math.round(((x - rect.left) / rect.width) * 100)));
+            if (compareRange) compareRange.value = pct;
+            updateCompareSlider(pct);
         };
-        compareContainer.addEventListener('pointerdown', function (e) {
-            draggingCompare = true;
-            updateFromPointer(e.clientX);
-        });
-        window.addEventListener('pointermove', function (e) {
-            if (draggingCompare) updateFromPointer(e.clientX);
-        });
-        window.addEventListener('pointerup', function () {
-            draggingCompare = false;
-        });
+        compareContainer.addEventListener('pointerdown', function (e) { dragging = true; updateFromPtr(e.clientX); });
+        window.addEventListener('pointermove', function (e) { if (dragging) updateFromPtr(e.clientX); });
+        window.addEventListener('pointerup', function () { dragging = false; });
     }
 
     const btnCopiarPrompt = document.getElementById('btn-copiar-prompt');
@@ -1628,12 +1706,12 @@
         btnCopiarPrompt.addEventListener('click', function () {
             const text = document.getElementById('prompt-tecnico-preview').textContent;
             const feedback = document.getElementById('feedback-prompt-copiado');
-            const showFeedback = function () {
+            const showOk = function () {
                 feedback.classList.remove('d-none');
                 setTimeout(function () { feedback.classList.add('d-none'); }, 2500);
             };
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(showFeedback).catch(showFeedback);
+                navigator.clipboard.writeText(text).then(showOk).catch(showOk);
             } else {
                 const ta = document.createElement('textarea');
                 ta.value = text;
@@ -1641,7 +1719,7 @@
                 ta.select();
                 document.execCommand('copy');
                 document.body.removeChild(ta);
-                showFeedback();
+                showOk();
             }
         });
     }
@@ -1649,7 +1727,10 @@
     // Inicialização
     selectFace(state.face);
     selectHair(state.hair);
-    loadPhotoFromUrl(DEFAULT_FALLBACK_IMG, false);
+    if (state.referenciaId) {
+        selectReference(state.referenciaId);
+    }
+    loadPhotoUrl(DEFAULT_FALLBACK_IMG, false, null, false);
     updateCompareSlider(50);
 })();
 </script>
