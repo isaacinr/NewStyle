@@ -1,7 +1,11 @@
+from pathlib import Path
+import tempfile
+
 from django.test import TestCase
 from django.urls import reverse
 
 from usuarios.models import Cliente, Usuario
+from usuarios.management.commands.popular_banco import Command as PopularBancoCommand
 
 from .models import MovimentacaoXP, Recompensa, Resgate
 
@@ -131,3 +135,34 @@ class RecompensaTests(TestCase):
         movimentacao = MovimentacaoXP.objects.get(resgate=resgate)
         self.assertEqual(cliente.saldo_xp, 60)
         self.assertEqual(movimentacao.pontos, -40)
+
+    def test_imagens_estaticas_das_recompensas_sao_importadas_e_exibidas(self):
+        imagens = {
+            'Cerveja Artesanal / Café Especial': 'cerveja-artesanal--cafe-especial',
+            'Pomada Modeladora Matte': 'pomadamodeladoramatte',
+            'Corte Grátis': 'cortedecabelo',
+            'Kit Barba Completo': 'kitbarbacompleto',
+        }
+        comando = PopularBancoCommand()
+
+        with tempfile.TemporaryDirectory() as raiz, tempfile.TemporaryDirectory() as media:
+            base = Path(raiz)
+            pasta_origem = base / 'static' / 'img' / 'fidelidade'
+            pasta_origem.mkdir(parents=True)
+            for slug in imagens.values():
+                (pasta_origem / f'{slug}.png').write_bytes(b'conteudo de imagem de teste')
+
+            with self.settings(BASE_DIR=base, MEDIA_ROOT=media):
+                comando.handle()
+                response = self.client.get(reverse('clube_fidelidade'))
+                self.assertEqual(response.status_code, 200)
+
+                for nome, slug in imagens.items():
+                    recompensa = Recompensa.objects.get(nome=nome)
+                    nome_imagem = recompensa.imagem.name
+                    self.assertTrue(nome_imagem.endswith(f'recompensa_{slug}.png'))
+                    self.assertContains(response, recompensa.imagem.url)
+
+                    self.assertTrue(comando.importar_imagem_recompensa(recompensa, slug))
+                    recompensa.refresh_from_db()
+                    self.assertEqual(recompensa.imagem.name, nome_imagem)

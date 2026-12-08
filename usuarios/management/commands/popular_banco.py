@@ -55,6 +55,26 @@ class Command(BaseCommand):
                 return candidato
         return None
 
+    def importar_imagem_recompensa(self, recompensa, slug, recompensas_dir=None):
+        """Importa a imagem estática correspondente para o campo da recompensa."""
+        pasta = (
+            Path(recompensas_dir)
+            if recompensas_dir
+            else Path(settings.BASE_DIR) / 'static' / 'img' / 'fidelidade'
+        )
+        arquivo = self._buscar_imagem_por_slug(pasta, slug)
+        if arquivo is None:
+            return False
+
+        nome_destino = f'recompensa_{arquivo.name}'
+        if not recompensa.imagem or not recompensa.imagem.name.endswith(nome_destino):
+            recompensa.imagem.save(
+                nome_destino,
+                ContentFile(arquivo.read_bytes()),
+                save=True,
+            )
+        return True
+
     def importar_referencias_pasta(self, servicos, referencias_dir=None):
         """Importa imagens de static/img/referencias/ seguindo <formato><curvatura><slug>.ext."""
         pasta = Path(referencias_dir) if referencias_dir else Path(settings.BASE_DIR) / 'static' / 'img' / 'referencias'
@@ -349,21 +369,25 @@ class Command(BaseCommand):
                 'nome': 'Cerveja Artesanal / Café Especial',
                 'descricao': 'Cortesia da casa para aproveitar enquanto aguarda ou durante seu atendimento.',
                 'custo_xp': 100,
+                'imagem_slug': 'cerveja-artesanal--cafe-especial',
             },
             {
                 'nome': 'Pomada Modeladora Matte',
                 'descricao': 'Pomada de fixação média/alta com efeito seco natural para finalização diária.',
                 'custo_xp': 250,
+                'imagem_slug': 'pomadamodeladoramatte',
             },
             {
                 'nome': 'Corte Grátis',
                 'descricao': 'Voucher válido para um corte completo (Social ou Degradê) por conta da NewStyle.',
                 'custo_xp': 500,
+                'imagem_slug': 'cortedecabelo',
             },
             {
                 'nome': 'Kit Barba Completo',
                 'descricao': 'Balm hidratante, óleo para barba e pente de madeira exclusivo NewStyle.',
                 'custo_xp': 800,
+                'imagem_slug': 'kitbarbacompleto',
             },
         ]
 
@@ -377,6 +401,7 @@ class Command(BaseCommand):
                     'ativo': True,
                 },
             )
+            self.importar_imagem_recompensa(rec, dados['imagem_slug'])
             recompensas.append(rec)
 
         # 6. Agendamentos de exemplo (somente se ainda não houver agendamentos)
