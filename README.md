@@ -122,7 +122,7 @@ A modelagem relacional completa do banco de dados está armazenada na pasta [`/d
 
 ```bash
 # 1. Clonar o repositório
-git clone [https://github.com/isaacinr/NewStyle.git](https://github.com/isaacinr/NewStyle.git)
+git clone https://github.com/isaacinr/NewStyle.git
 cd NewStyle
 
 # 2. Criar e ativar o ambiente virtual
@@ -150,7 +150,19 @@ python manage.py runserver
 ```
 
 ---
+### 🔑 Credenciais de Teste
 
+Após executar `python manage.py popular_banco`, utilize os acessos abaixo para testar os diferentes níveis de permissão:
+
+| Perfil de Acesso | Usuário (`username`) | Senha | Permissões |
+| :--- | :--- | :--- | :--- |
+| **Administrador (Staff)** | `admin` | `admin123` | Acesso total ao painel administrativo, CRUDs de gestão e conclusão de atendimentos. |
+| **Cliente Comum (Carlos)** | `cliente1` | `cliente123` | Agendamento de horários, consultoria de visagismo, provador IA e resgate de XP (350 XP iniciais). |
+| **Cliente Comum (Felipe)** | `cliente2` | `cliente123` | Agendamento de horários, consultoria de visagismo e acúmulo de XP (120 XP iniciais). |
+| **Barbeiro** | `barbeiro_lucas` | `barbeiro123` | Visualização da agenda e acompanhamento de atendimentos. |
+
+> **Nota sobre o Provador Virtual (IA):** Caso queira habilitar a análise multimodal via Gemini API, adicione `GEMINI_API_KEY=sua_chave` em um arquivo `.env` na raiz do projeto. Sem chave configurada, o sistema funciona normalmente em modo de simulação assistida.
+---
 <h3 align="center">👨‍💻 Criadores do Projeto</h3>
 
 <table align="center">
