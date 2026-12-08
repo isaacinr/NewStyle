@@ -16,6 +16,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from PIL import Image, UnidentifiedImageError
 
 from agendamentos.models import Agendamento
 from fidelidade.models import MovimentacaoXP, Resgate
@@ -29,6 +30,9 @@ from .forms import (
 from .models import Cliente, ReferenciaCorte, Usuario
 
 logger = logging.getLogger(__name__)
+
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
+TIPOS_IMAGEM_PERMITIDOS = {'image/jpeg', 'image/png', 'image/webp'}
 
 
 FORMATOS_ROSTO_GUIA = {
@@ -292,72 +296,6 @@ def visagismo_ia(request):
     return render(request, 'usuarios/visagismo_ia.html', context)
 
 
-def _chamar_gemini_imagem(api_key, prompt, cliente_bytes, cliente_mime, ref_bytes=None, ref_mime=None):
-    """Chama a API REST do Gemini para edição multimodal de imagem e retorna data URI ou None."""
-    parts = [
-        {
-            'inline_data': {
-                'mime_type': cliente_mime,
-                'data': base64.b64encode(cliente_bytes).decode('ascii'),
-            }
-        }
-    ]
-    if ref_bytes and ref_mime:
-        parts.append(
-            {
-                'inline_data': {
-                    'mime_type': ref_mime,
-                    'data': base64.b64encode(ref_bytes).decode('ascii'),
-                }
-            }
-        )
-    parts.append({'text': prompt})
-
-    payload = json.dumps({
-        'contents': [{'parts': parts}],
-        'generationConfig': {
-            'responseModalities': ['TEXT', 'IMAGE'],
-        },
-    }).encode('utf-8')
-
-    modelos = ['gemini-2.5-flash-image', 'gemini-2.0-flash-exp-image-generation']
-    for modelo in modelos:
-        endpoint = (
-            f'https://generativelanguage.googleapis.com/v1beta/models/'
-            f'{modelo}:generateContent?key={api_key}'
-        )
-        req = urllib.request.Request(
-            endpoint,
-            data=payload,
-            headers={'Content-Type': 'application/json'},
-            method='POST',
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                data = json.loads(resp.read().decode('utf-8'))
-        except urllib.error.HTTPError as e:
-            err_body = e.read().decode('utf-8', errors='ignore')
-            logger.warning(
-                'Gemini image API HTTPError %s (%s): %s',
-                e.code,
-                modelo,
-                err_body,
-            )
-            continue
-        except (urllib.error.URLError, TimeoutError, ValueError) as e:
-            logger.warning('Gemini image API error (%s): %s', modelo, e)
-            continue
-
-        for candidate in data.get('candidates', []):
-            content = candidate.get('content', {})
-            for part in content.get('parts', []):
-                inline = part.get('inlineData') or part.get('inline_data')
-                if inline and inline.get('data'):
-                    mime = inline.get('mimeType') or inline.get('mime_type') or 'image/png'
-                    return f"data:{mime};base64,{inline['data']}"
-    return None
-
-
 def _chamar_gemini_consultoria(
     api_key,
     formato_label,
@@ -439,6 +377,7 @@ def _chamar_gemini_consultoria(
     return '\n\n'.join(textos).strip() or None
 
 
+@login_required
 @require_POST
 def simular_provador_ia(request):
     """Endpoint POST do Provador Virtual (Gemini API com fallback local seguro)."""
@@ -449,8 +388,39 @@ def simular_provador_ia(request):
     cliente_mime = 'image/jpeg'
 
     if foto_upload is not None:
+        if foto_upload.size > MAX_UPLOAD_BYTES:
+            return JsonResponse(
+                {
+                    'ok': False,
+                    'erro': 'A imagem excede o limite máximo de 5 MB.',
+                },
+                status=400,
+            )
+
+        cliente_mime = (getattr(foto_upload, 'content_type', '') or '').lower()
+        if cliente_mime not in TIPOS_IMAGEM_PERMITIDOS:
+            return JsonResponse(
+                {
+                    'ok': False,
+                    'erro': 'Formato inválido. Envie uma imagem JPG, PNG ou WEBP.',
+                },
+                status=400,
+            )
+
+        try:
+            img = Image.open(foto_upload)
+            img.verify()
+            foto_upload.seek(0)
+        except (UnidentifiedImageError, Exception):
+            return JsonResponse(
+                {
+                    'ok': False,
+                    'erro': 'O arquivo enviado não é uma imagem válida.',
+                },
+                status=400,
+            )
+
         cliente_bytes = foto_upload.read()
-        cliente_mime = getattr(foto_upload, 'content_type', None) or 'image/jpeg'
     elif usar_foto_perfil and request.user.is_authenticated:
         cliente = getattr(request.user, 'cliente', None)
         if cliente and cliente.foto:
