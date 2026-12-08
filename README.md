@@ -9,7 +9,7 @@
 <div align="center">
   <img src="https://img.shields.io/badge/Python-3.12+-111827?style=for-the-badge&logo=python&logoColor=f59e0b" alt="Python" />
   <img src="https://img.shields.io/badge/Django-6.1-111827?style=for-the-badge&logo=django&logoColor=10b981" alt="Django" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-111827?style=for-the-badge&logo=tailwind-css&logoColor=38bdf8" alt="Tailwind CSS" />
+<img src="https://img.shields.io/badge/Bootstrap-111827?style=for-the-badge&logo=bootstrap&logoColor=7952b3" alt="Bootstrap" />
   <img src="https://img.shields.io/badge/SQLite-111827?style=for-the-badge&logo=sqlite&logoColor=0ea5e9" alt="SQLite" />
 </div>
 
