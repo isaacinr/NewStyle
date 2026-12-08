@@ -505,14 +505,12 @@
                 <div class="d-flex flex-wrap" style="gap: 8px;">
                     {% if formato_salvo %}
                     <span class="badge badge-success px-3 py-2 text-uppercase">
-                        <i class="fas fa-check-circle mr-1"></i> Rosto no perfil: {{ cliente.get_formato_rosto_display
-                        }}
+                        <i class="fas fa-check-circle mr-1"></i> Rosto no perfil: {{ cliente.get_formato_rosto_display }}
                     </span>
                     {% endif %}
                     {% if curvatura_salva %}
                     <span class="badge badge-warning text-dark px-3 py-2 text-uppercase">
-                        <i class="fas fa-check-circle mr-1"></i> Curvatura no perfil: {{
-                        cliente.get_curvatura_cabelo_display }}
+                        <i class="fas fa-check-circle mr-1"></i> Curvatura no perfil: {{ cliente.get_curvatura_cabelo_display }}
                     </span>
                     {% endif %}
                 </div>
@@ -647,12 +645,10 @@
                 style="gap: 12px;">
                 {% csrf_token %}
                 <input type="hidden" name="formato_rosto" id="input-formato-rosto" value="{{ formato_inicial }}">
-                <input type="hidden" name="curvatura_cabelo" id="input-curvatura-cabelo"
-                    value="{{ curvatura_inicial }}">
+                <input type="hidden" name="curvatura_cabelo" id="input-curvatura-cabelo" value="{{ curvatura_inicial }}">
                 <div>
                     <strong>Sua seleção atual:</strong>
-                    <span id="resumo-selecao-perfil" class="text-dark">Rosto {{ formato_inicial|title }} + Curvatura {{
-                        curvatura_inicial }}</span>
+                    <span id="resumo-selecao-perfil" class="text-dark">Rosto {{ formato_inicial|title }} + Curvatura {{ curvatura_inicial }}</span>
                 </div>
                 <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
                     {% if user.is_authenticated and cliente %}
@@ -679,8 +675,7 @@
                     <h3 class="mb-0">Catálogo de Referências Visuais de Cortes</h3>
                 </div>
                 <div class="badge badge-dark px-3 py-2" style="font-size: 13px;">
-                    Filtro ativo: <span id="badge-combinacao-ativa" style="color:#d19f68;">Rosto {{
-                        formato_inicial|title }} + Curvatura {{ curvatura_inicial }}</span>
+                    Filtro ativo: <span id="badge-combinacao-ativa" style="color:#d19f68;">Rosto {{ formato_inicial|title }} + Curvatura {{ curvatura_inicial }}</span>
                 </div>
             </div>
 
@@ -747,16 +742,13 @@
                         <div class="p-3 d-flex flex-column flex-fill justify-content-between">
                             <div>
                                 <div class="mb-2">
-                                    <span class="badge badge-dark text-uppercase">{{ ref.get_formato_rosto_display
-                                        }}</span>
-                                    <span class="badge badge-warning text-dark text-uppercase">Curvatura {{
-                                        ref.curvatura_cabelo }}</span>
+                                    <span class="badge badge-dark text-uppercase">{{ ref.get_formato_rosto_display }}</span>
+                                    <span class="badge badge-warning text-dark text-uppercase">Curvatura {{ ref.curvatura_cabelo }}</span>
                                 </div>
                                 <h5 class="font-weight-bold mb-1">{{ ref.titulo }}</h5>
                                 <p class="small text-muted mb-2">{{ ref.descricao }}</p>
                                 {% if ref.servico %}
-                                <p class="small font-weight-bold mb-2">Serviço: {{ ref.servico.nome }} — R$ {{
-                                    ref.servico.preco }} (+{{ ref.servico.xp_gerado }} XP)</p>
+                                <p class="small font-weight-bold mb-2">Serviço: {{ ref.servico.nome }} — R$ {{ ref.servico.preco }} (+{{ ref.servico.xp_gerado }} XP)</p>
                                 {% endif %}
                             </div>
                             <div class="d-flex flex-wrap mt-2" style="gap: 8px;">
