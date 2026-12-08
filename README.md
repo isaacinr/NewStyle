@@ -120,8 +120,6 @@ A modelagem relacional completa do banco de dados está armazenada na pasta [`/d
 
 ## 🚀 Como Executar Localmente
 
-## 🚀 Como Executar Localmente
-
 ```bash
 # 1. Clonar o repositório
 git clone [https://github.com/isaacinr/NewStyle.git](https://github.com/isaacinr/NewStyle.git)
