@@ -52,13 +52,13 @@
 
 ## 🛠️ Arquitetura & Tecnologias
 
-O sistema foi desenvolvido sob o padrão **MVT (Model-View-Template)** do Django, com foco em organização modular, integridade relacional e controle de acesso:
+O sistema foi desenvolvido sob o padrão *MVT (Model-View-Template)* do Django, com foco em organização modular, integridade relacional e controle de acesso:
 
-- **Back-end:** Python & Django
-- **Banco de Dados:** Modelagem relacional via Django ORM com relacionamentos `1:N` e `N:N`
-- **Autenticação & Segurança:** Gerenciamento de sessões, permissões e proteção de rotas via `django.contrib.auth`
-- **Front-end:** HTML5, CSS3, JavaScript e Tailwind CSS com interface responsiva e feedbacks dinâmicos
-- **Documentação:** Diagrama de Classes completo disponível na pasta [`/docs`](./docs)
+- *Back-end:* Python & Django
+- *Banco de Dados:* Modelagem relacional via Django ORM com relacionamentos 1:N e N:N
+- *Autenticação & Segurança:* Gerenciamento de sessões, permissões e proteção de rotas via django.contrib.auth
+- *Front-end:* HTML5, CSS3, JavaScript e Bootstrap CSS com interface responsiva e feedbacks dinâmicos
+- *Documentação:* Diagrama de Classes completo disponível na pasta [/docs](./docs)
 
 <br>
 
@@ -111,7 +111,7 @@ O sistema foi desenvolvido sob o padrão **MVT (Model-View-Template)** do Django
 
 ## 📊 Diagrama de Classes
 
-A modelagem relacional completa do banco de dados está armazenada na pasta [`/docs`](./docs) deste repositório.
+A modelagem relacional completa do banco de dados está armazenada na pasta [/docs](./docs) deste repositório.
 
 <!-- Quando salvar a imagem do diagrama na pasta docs/, descomente a linha abaixo: -->
 <!-- <p align="center"><img src="./docs/diagrama-classes.png" alt="Diagrama de Classes NewStyle" width="85%" /></p> -->
@@ -120,7 +120,9 @@ A modelagem relacional completa do banco de dados está armazenada na pasta [`/d
 
 ## 🚀 Como Executar Localmente
 
-```bash
+## 🚀 Como Executar Localmente
+
+bash
 # 1. Clonar o repositório
 git clone [https://github.com/isaacinr/NewStyle.git](https://github.com/isaacinr/NewStyle.git)
 cd NewStyle
@@ -139,9 +141,15 @@ pip install -r requirements.txt
 # 4. Aplicar as migrações do banco de dados
 python manage.py migrate
 
-# 5. Iniciar o servidor de desenvolvimento
+# 5. Popular o banco com dados iniciais (barbeiros, serviços, recompensas e cortes)
+python manage.py popular_banco
+
+# 6. (Opcional) Executar a suíte de testes automatizados
+python manage.py test
+
+# 7. Iniciar o servidor de desenvolvimento
 python manage.py runserver
-```
+
 
 ---
 
