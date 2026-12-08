@@ -335,12 +335,12 @@ class VisagismoIATests(TestCase):
         self.assertContains(
             response,
             '<input type="hidden" name="formato_rosto" id="input-formato-rosto" value="quadrado">',
-            html=False,
+            html=True,
         )
         self.assertContains(
             response,
             '<input type="hidden" name="curvatura_cabelo" id="input-curvatura-cabelo" value="2B">',
-            html=False,
+            html=True,
         )
 
     def test_cliente_logado_salva_formato_e_curvatura_juntos_via_post(self):
@@ -383,7 +383,30 @@ class VisagismoIATests(TestCase):
 
         self.assertRedirects(response, f"{reverse('login')}?next={url}")
 
+    def test_simular_provador_ia_bloqueia_usuario_anonimo(self):
+        url = reverse('simular_provador_ia')
+        response = self.client.post(
+            url,
+            {'foto_cliente': gerar_imagem_teste('selfie.png')},
+        )
+        self.assertRedirects(response, f"{reverse('login')}?next={url}")
+
+    def test_simular_provador_ia_rejeita_arquivo_invalido(self):
+        self.client.force_login(self.cliente_user)
+        arquivo_falso = SimpleUploadedFile(
+            'malicioso.txt',
+            b'nao-e-uma-imagem',
+            content_type='text/plain',
+        )
+        response = self.client.post(
+            reverse('simular_provador_ia'),
+            {'foto_cliente': arquivo_falso},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.json()['ok'])
+
     def test_simular_provador_ia_exige_imagem(self):
+        self.client.force_login(self.cliente_user)
         response = self.client.post(
             reverse('simular_provador_ia'),
             {'formato_rosto': 'oval', 'curvatura_cabelo': '2B'},
@@ -394,6 +417,7 @@ class VisagismoIATests(TestCase):
 
     @override_settings(GEMINI_API_KEY='')
     def test_simular_provador_ia_fallback_sem_api_key(self):
+        self.client.force_login(self.cliente_user)
         with patch.dict(os.environ, {'GEMINI_API_KEY': ''}, clear=False):
             response = self.client.post(
                 reverse('simular_provador_ia'),
@@ -414,6 +438,7 @@ class VisagismoIATests(TestCase):
 
     @override_settings(GEMINI_API_KEY='chave-teste-gemini')
     def test_simular_provador_ia_retorna_consultoria_mockada_quando_gemini_responde(self):
+        self.client.force_login(self.cliente_user)
         parecer_texto = (
             '1) Análise de Proporções Faciais: Rosto quadrado equilibrado.\n'
             '2) Adaptação do Corte & Barba: Degradê navalhado suaviza a mandíbula.\n'
@@ -457,6 +482,8 @@ class VisagismoIATests(TestCase):
 
     @override_settings(GEMINI_API_KEY='chave-teste-gemini')
     def test_simular_provador_ia_fallback_assistido_quando_gemini_falha(self):
+        self.client.force_login(self.cliente_user)
+
         def fake_urlopen(req, timeout=25):
             raise urllib.error.HTTPError(
                 req.full_url,
