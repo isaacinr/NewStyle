@@ -37,60 +37,64 @@
                 </div>
                 {% else %}
                     {% if agendamentos %}
-                    <div class="table-responsive mb-4">
-                        <table class="table table-bordered bg-white">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Data / Hora</th>
-                                    <th>Barbeiro</th>
-                                    <th>Serviços</th>
-                                    <th>Valor</th>
-                                    <th>XP</th>
-                                    <th>Status</th>
-                                    <th>Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for agendamento in agendamentos %}
-                                <tr>
-                                    <td><a href="{% url 'detalhe_agendamento' agendamento.pk %}">#{{ agendamento.id_agendamento }}</a></td>
-                                    <td>{{ agendamento.data_hora_inicio|date:"d/m/Y H:i" }}</td>
-                                    <td>{{ agendamento.barbeiro.usuario.nome }}</td>
-                                    <td>
-                                        {% for servico in agendamento.servicos.all %}
-                                            {{ servico.nome }}{% if not forloop.last %}, {% endif %}
-                                        {% empty %}
-                                            -
-                                        {% endfor %}
-                                    </td>
-                                    <td>R$ {{ agendamento.valor_total }}</td>
-                                    <td>+{{ agendamento.xp_gerado }} XP</td>
-                                    <td>{{ agendamento.get_status_display }}</td>
-                                    <td class="text-nowrap">
+                    <div class="mb-4">
+                        {% for agendamento in agendamentos %}
+                        <article class="card mb-3">
+                            <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+                                <a href="{% url 'detalhe_agendamento' agendamento.pk %}" class="text-dark">
+                                    <strong>Agendamento #{{ agendamento.id_agendamento }}</strong>
+                                </a>
+                                <span class="badge
+                                    {% if agendamento.status == 'pendente' %}badge-warning
+                                    {% elif agendamento.status == 'confirmado' %}badge-info
+                                    {% elif agendamento.status == 'concluido' %}badge-success
+                                    {% else %}badge-secondary{% endif %} px-2 py-1">
+                                    {{ agendamento.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Data / Hora:</strong> {{ agendamento.data_hora_inicio|date:"d/m/Y H:i" }}</p>
+                                        <p><strong>Barbeiro:</strong> {{ agendamento.barbeiro.usuario.nome }}</p>
+                                        <p>
+                                            <strong>Serviços:</strong>
+                                            {% for servico in agendamento.servicos.all %}
+                                                {{ servico.nome }}{% if not forloop.last %}, {% endif %}
+                                            {% empty %}
+                                                -
+                                            {% endfor %}
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Valor:</strong> R$ {{ agendamento.valor_total }}</p>
+                                        <p><strong>XP:</strong> +{{ agendamento.xp_gerado }} XP</p>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                                    <a href="{% url 'detalhe_agendamento' agendamento.pk %}" class="btn btn-sm">Ver detalhes</a>
+                                    {% if agendamento.status == 'pendente' or agendamento.status == 'confirmado' %}
+                                    <a href="{% url 'editar_agendamento' agendamento.pk %}" class="btn btn-sm">Editar</a>
+                                    <form method="post" action="{% url 'cancelar_agendamento' agendamento.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm" onclick="return confirm('Deseja cancelar este agendamento?')">Cancelar</button>
+                                    </form>
+                                    {% endif %}
+                                    {% if user.is_staff or user.perfil == 'admin' %}
                                         {% if agendamento.status == 'pendente' or agendamento.status == 'confirmado' %}
-                                        <a href="{% url 'editar_agendamento' agendamento.pk %}" class="btn btn-sm mb-1">Editar</a>
-                                        <form method="post" action="{% url 'cancelar_agendamento' agendamento.pk %}" class="d-inline">
+                                        <form method="post" action="{% url 'concluir_agendamento' agendamento.pk %}" class="d-inline">
                                             {% csrf_token %}
-                                            <button type="submit" class="btn btn-sm mb-1" onclick="return confirm('Deseja cancelar este agendamento?')">Cancelar</button>
+                                            <button type="submit" class="btn btn-sm" onclick="return confirm('Confirmar conclusão do atendimento e crédito do XP?')">Concluir</button>
                                         </form>
                                         {% endif %}
-                                        {% if user.is_staff or user.perfil == 'admin' %}
-                                            {% if agendamento.status == 'pendente' or agendamento.status == 'confirmado' %}
-                                            <form method="post" action="{% url 'concluir_agendamento' agendamento.pk %}" class="d-inline">
-                                                {% csrf_token %}
-                                                <button type="submit" class="btn btn-sm mb-1" onclick="return confirm('Confirmar conclusão do atendimento e crédito do XP?')">Concluir</button>
-                                            </form>
-                                            {% endif %}
-                                        {% endif %}
-                                        {% if agendamento.status == 'pendente' or agendamento.status == 'cancelado' %}
-                                        <a href="{% url 'excluir_agendamento' agendamento.pk %}" class="btn btn-sm mb-1">Excluir</a>
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                                    {% endif %}
+                                    {% if agendamento.status == 'pendente' or agendamento.status == 'cancelado' %}
+                                    <a href="{% url 'excluir_agendamento' agendamento.pk %}" class="btn btn-sm">Excluir</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </article>
+                        {% endfor %}
                     </div>
                     {% else %}
                     <div class="p-4 border bg-light text-center">
