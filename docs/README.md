@@ -52,7 +52,7 @@
         <td align="center"><code>Equipe Geral</code></td>
       </tr>
       <tr>
-        <td><strong><a href="./DER.png">🗄️ Diagrama Entidade-Relacionamento (DER)</a></strong></td>
+        <td><strong><a href="./DER.md">🗄️ Diagrama Entidade-Relacionamento (DER)</a></strong></td>
         <td align="center"><img src="https://img.shields.io/badge/Banco_de_Dados-111827?style=flat-square&logo=sqlite&logoColor=38bdf8" alt="DER" /></td>
         <td>Modelagem relacional lógica/física das tabelas, chaves primárias e estrangeiras.</td>
         <td align="center"><code>Equipe Geral</code></td>
