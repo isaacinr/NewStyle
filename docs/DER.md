@@ -1,9 +1,7 @@
 # Modelo de Dados — NewStyle
 
 ## Diagrama Entidade-Relacionamento (ERD)
-![Diagrama Entidade-Relacionamento — NewStyle](docs/DER.png)
-
-
+![Diagrama Entidade-Relacionamento — NewStyle](DER.png)
 
 ## Resumo dos Apps e Entidades
 
