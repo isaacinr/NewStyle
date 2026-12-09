@@ -190,6 +190,22 @@ class CriarAgendamentoTests(TestCase):
         self.assertContains(response, 'Barbeiro de Teste')
         self.assertContains(response, 'Corte')
 
+    def test_lista_exibe_link_para_detalhes_do_agendamento(self):
+        agendamento = self._criar_agendamento()
+
+        response = self.client.get(reverse('meus_agendamentos'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'href="{reverse("detalhe_agendamento", args=[agendamento.pk])}"',
+        )
+        self.assertContains(response, 'Ver detalhes')
+        self.assertContains(response, 'Editar')
+        self.assertContains(response, 'Cancelar')
+        self.assertContains(response, 'Excluir')
+        self.assertNotContains(response, 'table-responsive')
+
     def test_concluir_atendimento_credita_xp_uma_unica_vez(self):
         agendamento = self._criar_agendamento(status='confirmado')
         admin = Usuario.objects.create_user(
